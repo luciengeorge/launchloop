@@ -16,7 +16,7 @@ export const PRODUCTS: Record<ProductId, Product> = {
     amountPence: 1900,
     priceLabel: "£19",
   },
-  /** Not approved for sale: nothing shows this price or a Buy button until STRIPE_DIRECTORY_PACK_PRICE_ID is set (see directoryPackOffer). */
+  /** Discontinued: /api/checkout refuses it. Kept for Checkout sessions already open, the webhook and existing buyers' receipts. */
   directoryPack: {
     id: "directoryPack",
     name: "LaunchLoop Directory Launch Pack",

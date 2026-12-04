@@ -37,7 +37,6 @@ const EXPECT: Record<string, { links: string[]; quotes: string[] }> = {
       "/blog/betalist-vs-uneed",
       "/product-hunt-launch-checklist",
       "/free-startup-directories",
-      "/directory-pack",
       "https://www.producthunt.com/launch/how-product-hunt-works",
       "https://www.producthunt.com/launch/preparing-for-launch",
       "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",

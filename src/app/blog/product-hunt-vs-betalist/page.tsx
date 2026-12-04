@@ -5,7 +5,6 @@ import { Faq, type FaqItem } from "@/components/guide-faq";
 import { ScrollTable } from "@/components/scroll-table";
 import { post, postPath } from "@/lib/blog";
 import { postPage } from "@/lib/pages";
-import { PRODUCTS } from "@/lib/products";
 import { blogPageMetadata } from "@/lib/seo";
 import { OG_PREVIEW, TAGLINE_CHECKER } from "@/lib/tools";
 
@@ -193,8 +192,7 @@ export default function ProductHuntVsBetalistPage() {
         </li>
         <li>
           <strong>Neither of these two</strong> if you only want a free directory listing right now. Start with our{" "}
-          <Link href="/free-startup-directories">free startup directories</Link>. The <Link href="/directory-pack">Directory Launch Pack</Link> is{" "}
-          {PRODUCTS.directoryPack.priceLabel} once, for a longer researched list with submit links and rules.
+          <Link href="/free-startup-directories">free startup directories</Link>.
         </li>
       </ul>
 

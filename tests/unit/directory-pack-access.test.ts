@@ -52,6 +52,7 @@ vi.mock("@/lib/fulfil", async (importOriginal) => ({ ...(await importOriginal<ob
 vi.mock("@/lib/observability", async (importOriginal) => ({ ...(await importOriginal<object>()), captureException: vi.fn(), captureMessage: vi.fn() }));
 
 const { POST: checkout } = await import("@/app/api/checkout/route");
+const { DIRECTORY_PACK_DISCONTINUED } = await import("@/lib/checkout-session");
 const { POST: webhook } = await import("@/app/api/stripe/webhook/route");
 const { GET: checkoutReturn } = await import("@/app/api/checkout/return/route");
 const { GET: downloadCsv } = await import("@/app/api/directory-pack/[id]/csv/route");
@@ -114,94 +115,36 @@ describe("without a paid unlock", () => {
 describe("checkout", () => {
   const start = (extra: Record<string, unknown> = {}) =>
     checkout(new Request("http://x/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.20" }, body: JSON.stringify({ product: "directoryPack", analyticsId: "ph_1", ...extra }) }));
-  const started = async () => {
+
+  it.each([["unset", undefined], ["set", "price_pack_test"]])("the discontinued pack is a 410 with STRIPE_DIRECTORY_PACK_PRICE_ID %s: no Stripe session and no checkout_started", async (_label, priceId) => {
+    m.env.stripeDirectoryPackPriceId = priceId;
+    const res = await start({ isTest: true, attribution: { utm_source: "producthunt" } });
+    expect(res.status).toBe(410);
+    expect(await res.json()).toEqual({ error: DIRECTORY_PACK_DISCONTINUED, code: "discontinued" });
     await flush();
-    const calls = m.captureServerEvent.mock.calls.filter(([event]) => event === "checkout_started");
-    expect(calls).toHaveLength(1);
-    return calls[0][1].properties;
-  };
-  const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "referring_domain", "is_test"];
-
-  it("checkout_started carries is_test and the first-touch UTMs, as the kit's does", async () => {
-    m.env.stripeDirectoryPackPriceId = "price_pack_test";
-    const attribution = { utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "www.producthunt.com", stray: "dropped" };
-    expect((await start({ isTest: true, attribution })).status).toBe(200);
-    const properties = await started();
-    expect(properties).toMatchObject({ plan: "directoryPack", is_test: true, utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "producthunt.com" });
-    expect(properties).not.toHaveProperty("stray");
-    expect(properties).toMatchObject({ price_id: "price_pack_test", amount: 2900, currency: "gbp", isLoggedIn: false, mock: false });
-  });
-
-  it("with no UTMs and isTest false, like the kit's: no is_test and no utm_* or referring_domain at all", async () => {
-    m.env.stripeDirectoryPackPriceId = "price_pack_test";
-    expect((await start({ isTest: false })).status).toBe(200);
-    const properties = await started();
-    expect(properties.plan).toBe("directoryPack");
-    for (const key of ATTRIBUTION_KEYS) expect(properties, key).not.toHaveProperty(key);
-  });
-
-  it("isTest is taken from the request body only when it is exactly true, as the kit path does", async () => {
-    m.env.stripeDirectoryPackPriceId = "price_pack_test";
-    await start({ isTest: "true", attribution: { utm_source: "hn" } });
-    const properties = await started();
-    expect(properties).toMatchObject({ utm_source: "hn" });
-    expect(properties).not.toHaveProperty("is_test");
-  });
-
-  it("is not on sale without STRIPE_DIRECTORY_PACK_PRICE_ID: a 503, and Stripe is never called", async () => {
-    const res = await start();
-    expect(res.status).toBe(503);
-    expect(await res.json()).toMatchObject({ code: "not_on_sale" });
     expect(m.createSession).not.toHaveBeenCalled();
-  });
-
-  it("with the price id set, starts a one-off Checkout for that price, carrying a fresh pack id", async () => {
-    m.env.stripeDirectoryPackPriceId = "price_pack_test";
-    const res = await start();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/pay/cs_test_pack", promo: "none" });
-    const params = m.createSession.mock.calls[0][0] as { mode: string; line_items: unknown[]; metadata: Record<string, string>; cancel_url: string };
-    expect(params.mode).toBe("payment");
-    expect(params.line_items).toEqual([{ price: "price_pack_test", quantity: 1 }]);
-    expect(params.metadata).toMatchObject({ product: "directoryPack", price_id: "price_pack_test" });
-    expect(params.metadata.packId).toMatch(/^[A-Za-z0-9_-]{22}$/);
-    expect(params.metadata).not.toHaveProperty("kitId");
-    expect(params.cancel_url).toContain("/directory-pack?checkout=cancelled");
+    expect(m.captureServerEvent).not.toHaveBeenCalled();
   });
 });
 
-describe("checkout_completed attribution", () => {
+describe("checkout_completed attribution, for sessions opened before the pack was withdrawn", () => {
   const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "referring_domain", "is_test"];
-  const startPack = (extra: Record<string, unknown>) =>
-    checkout(new Request("http://x/api/checkout", { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.30" }, body: JSON.stringify({ product: "directoryPack", analyticsId: "ph_1", ...extra }) }));
-  /** The metadata Stripe was given at checkout, delivered back as the paid session's. */
-  async function completedFromCheckout(extra: Record<string, unknown>) {
-    m.env.stripeDirectoryPackPriceId = "price_pack_test";
-    expect((await startPack(extra)).status).toBe(200);
-    const { metadata } = m.createSession.mock.calls.at(-1)![0] as { metadata: Record<string, string> };
-    await flush();
-    m.captureServerEvent.mockClear();
-    const event = paidEvent();
-    event.data.object.metadata = metadata as typeof event.data.object.metadata;
-    expect((await deliver(event)).status).toBe(200);
+  async function completed(metadata: Record<string, string> = {}) {
+    expect((await deliver(paidEvent(metadata))).status).toBe(200);
     const calls = m.captureServerEvent.mock.calls.filter(([name]) => name === "checkout_completed");
     expect(calls).toHaveLength(1);
-    return { metadata, properties: calls[0][1].properties };
+    return calls[0][1].properties;
   }
 
-  it("a pack bought from a QA visit with UTMs: the session metadata carries them, and checkout_completed has plan directoryPack, is_test and the UTMs", async () => {
-    const { metadata, properties } = await completedFromCheckout({ isTest: true, attribution: { utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "producthunt.com" } });
-    expect(metadata).toMatchObject({ product: "directoryPack", utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "producthunt.com", is_test: "1" });
+  it("a QA pack session with UTMs in its metadata: checkout_completed has plan directoryPack, is_test and the UTMs", async () => {
+    const properties = await completed({ packId: "packAttribution0000001", utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "producthunt.com", is_test: "1" });
     expect(properties).toMatchObject({ plan: "directoryPack", is_test: true, utm_source: "producthunt", utm_medium: "launch", utm_campaign: "ph-day", referring_domain: "producthunt.com" });
   });
 
-  it("without UTMs or isTest, like the kit's: no attribution keys in the metadata or on checkout_completed", async () => {
-    const { metadata, properties } = await completedFromCheckout({ isTest: false });
+  it("without UTMs or is_test in the metadata: no attribution keys on checkout_completed", async () => {
+    const properties = await completed({ packId: "packAttribution0000002" });
     expect(properties.plan).toBe("directoryPack");
-    for (const key of ATTRIBUTION_KEYS) {
-      expect(metadata, key).not.toHaveProperty(key);
-      expect(properties, key).not.toHaveProperty(key);
-    }
+    for (const key of ATTRIBUTION_KEYS) expect(properties, key).not.toHaveProperty(key);
   });
 });
 

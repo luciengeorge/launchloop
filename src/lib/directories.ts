@@ -2,7 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { FREE_LIST_SIZE, freeDirectoryRow, parseDirectories, parseDirectoryRecords, type Directory, type FreeDirectoryRow } from "./directory-csv";
-import { DIRECTORY_INDEX_KEY, readDirectoryRecords } from "./directory-redis";
+import { readDirectoryRecords } from "./directory-redis";
 import { env } from "./env";
 import { captureExceptionThrottled, captureMessage } from "./observability";
 import { store } from "./store";
@@ -67,15 +67,6 @@ export async function availableDirectories(): Promise<Directory[] | null> {
   } catch (error) {
     if (error instanceof DirectoryPackUnavailableError) return null;
     throw error;
-  }
-}
-
-/** How many directories Redis holds, or null when it has none or can't be read. Never throws. */
-export async function redisDirectoryCount(): Promise<number | null> {
-  try {
-    return (await store().zCard(DIRECTORY_INDEX_KEY)) || null;
-  } catch {
-    return null;
   }
 }
 
