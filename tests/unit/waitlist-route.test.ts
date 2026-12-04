@@ -72,10 +72,18 @@ describe("POST /api/waitlist", () => {
     expect(WAITLIST_ERROR_MESSAGES.rate_limited).toBe("Too many attempts. Try again later.");
   });
 
-  it.each(["directory_pack_page", "free_directories_page"])("the discontinued Directory Launch Pack's %s source no longer has its own list", async (source) => {
-    await join({ email: "maker@launchloop.dev", source });
-    expect(await mem.get("contact:directory_pack_waitlist:maker@launchloop.dev")).toBeNull();
-    expect(await mem.sMembers("contacts:directory_pack_waitlist")).toEqual([]);
+  it.each(["directory_pack_page", "free_directories_page"])("the discontinued Directory Launch Pack's %s source is a 410 and writes nothing", async (source) => {
+    const res = await join({ email: "maker@launchloop.dev", source });
+    expect(res.status).toBe(410);
+    expect(await res.json()).toMatchObject({ code: "discontinued" });
+    expect(mem.keys()).toEqual([]);
+  });
+
+  it("a live source still joins its list", async () => {
+    const res = await join({ email: "maker@launchloop.dev", source: "kit_upsell" });
+    expect(await res.json()).toEqual({ ok: true, duplicate: false });
+    expect(await mem.get("contact:waitlist:maker@launchloop.dev")).toMatchObject({ tag: WAITLIST_TAG, signup_source: "kit_upsell" });
+    expect(await mem.sMembers(WAITLIST_MEMBERS_KEY)).toEqual(["maker@launchloop.dev"]);
   });
 
   it("an invalid email is rejected and nothing is stored", async () => {

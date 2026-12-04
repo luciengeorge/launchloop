@@ -12,6 +12,10 @@ export async function POST(req: Request) {
   }
   const { data, isForm } = await readBody(req);
   const { email, plan } = data;
+  // A stale cached page for the discontinued Directory Launch Pack: refuse rather than fall back to Ship Loop's list.
+  if (data.source === "directory_pack_page" || data.source === "free_directories_page") {
+    return Response.json({ error: "The Directory Launch Pack has been discontinued.", code: "discontinued" }, { status: 410 });
+  }
   const source = isWaitlistSource(data.source) ? data.source : "ship_loop_page";
   const list = WAITLIST_FOR[source];
   if (!isEmail(email)) return isForm ? Response.redirect(new URL(`${list.page}?joined=0#waitlist`, req.url), 303) : Response.json({ error: "Enter a valid email address." }, { status: 400 });
