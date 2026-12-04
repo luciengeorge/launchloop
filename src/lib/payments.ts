@@ -7,7 +7,7 @@ import { env, isStripeMock } from "./env";
 import { withAnalyticsId, type ExperimentKey, type Experiments } from "./experiments";
 import { captureException, captureMessage } from "./observability";
 import { assertOneTimePrice, launchPromoDue, sessionParams, type SessionInput } from "./checkout-session";
-import { LAUNCH_PROMO, PRODUCTS, chargedPence, isProductId, type ProductId } from "./products";
+import { LAUNCH_PROMO, chargedPence, isProductId, type ProductId } from "./products";
 
 let client: Stripe | null = null;
 export function stripe(): Stripe | null {
@@ -20,9 +20,6 @@ const priceIds = (): Record<ProductId, string | undefined> => ({
   kit: env.stripePriceKit,
   directoryPack: env.stripeDirectoryPackPriceId,
 });
-
-/** What the pack's pages may show: its price and a Buy button only once STRIPE_DIRECTORY_PACK_PRICE_ID is set, else null (Coming soon). */
-export const directoryPackOffer = (): { priceLabel: string } | null => (env.stripeDirectoryPackPriceId ? { priceLabel: PRODUCTS.directoryPack.priceLabel } : null);
 
 /** What Checkout charges, for analytics. "inline" means no STRIPE_PRICE_* is set. */
 export function checkoutPrice(product: ProductId, promo = false) {

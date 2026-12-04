@@ -17,8 +17,8 @@ interface Failure {
 }
 
 /**
- * Waitlist email capture for Ship Loop or the Directory Launch Pack, as `source` says (WAITLIST_FOR); /api/waitlist tags it
- * for that list. Free: no price and no checkout.
+ * Waitlist email capture, for the list `source` says (WAITLIST_FOR); /api/waitlist tags it for that list. Free: no price
+ * and no checkout.
  * Records waitlist_cta_viewed once it's on screen, then waitlist_signup or waitlist_error from the server's answer.
  * `kitId` ties the events to the kit whose page shows it.
  */

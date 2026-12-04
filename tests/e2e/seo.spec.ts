@@ -34,11 +34,13 @@ test("robots, sitemap and llms.txt", async ({ request }) => {
   // The e2e build has the launch promo off, so the kit is at its list price.
   expect(text).toContain(`Launch Kit: ${PRODUCTS.kit.priceLabel} once`);
   expect(text).toContain("/free-startup-directories");
-  expect(text).toContain("/directory-pack");
-  // The pack is live: its line gives the price from config and the directory count, and no longer says it's coming.
-  const pack = text.split("\n").find((line) => line.startsWith("- [Directory Launch Pack]"));
-  expect(pack).toContain(`/directory-pack): ${PRODUCTS.directoryPack.priceLabel} one-off for 152 researched startup directories`);
-  expect(pack).not.toMatch(/coming soon/i);
+  // The Directory Launch Pack is discontinued: neither llms file mentions it.
+  for (const body of [text, await (await request.get("/llms-full.txt")).text()]) {
+    expect(body).not.toContain("/directory-pack");
+    expect(body).not.toContain("Directory Launch Pack");
+  }
+  expect(sitemap).toContain("/free-startup-directories");
+  expect(sitemap).not.toContain("/directory-pack");
 });
 
 test("IndexNow key file is served at /<key>.txt with exactly the key", async ({ request }) => {
@@ -133,14 +135,26 @@ test("sitemap lists every indexable page once, with lastmod, and no redirecting 
     "/blog/product-hunt-alternatives",
     "/privacy",
     "/terms",
-    "/directory-pack",
     "/free-startup-directories",
   ];
   expect(paths).toEqual(expect.arrayContaining(expected));
   expect(new Set(paths).size).toBe(paths.length);
   expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}/g)?.length).toBe(paths.length);
-  for (const path of ["/product-hunt-tagline-checker", "/og-preview", "/blog/rss.xml", "/login", "/account", "/directory-pack/access"]) expect(paths).not.toContain(path);
+  for (const path of ["/product-hunt-tagline-checker", "/og-preview", "/blog/rss.xml", "/login", "/account", "/directory-pack", "/directory-pack/access"]) expect(paths).not.toContain(path);
+  expect(paths.filter((p) => p.startsWith("/directory-pack"))).toEqual([]);
   for (const path of paths) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
+});
+
+test("no rendered page links to the discontinued /directory-pack, or names the Directory Launch Pack", async ({ request }) => {
+  const { paths } = await sitemapPaths(request);
+  const others = ["/login", "/example-kit", "/7-day-launch-calendar", "/newsletter", "/no-such-page"];
+  expect(paths.length).toBeGreaterThan(20);
+  for (const path of [...paths, ...others]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toContain("</footer>");
+    expect(html, path).not.toMatch(/href="(?:https?:\/\/[^"/]+)?\/directory-pack(?:[/?#"])/);
+    expect(html, path).not.toContain("Directory Launch Pack");
+  }
 });
 
 test("every sitemap page has unique, well-sized metadata with a self canonical and matching social tags", async ({ page, request }) => {

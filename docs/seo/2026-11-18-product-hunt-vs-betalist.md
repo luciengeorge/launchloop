@@ -61,4 +61,3 @@ Product Hunt `www.producthunt.com/launch/*` returned HTTP 403 (Cloudflare challe
 
 - Boost HTML renders `$99` immediately followed by a `/week` span, so the visible string is `$99/week` (no space). Same pattern for `$199/month`.
 - BetaList Help and criteria still contain em dashes in some sentences (for example in the "What is BetaList?" answer). Those sentences are paraphrased on the page so the published copy has no en or em dashes.
-- Directory Launch Pack price is taken from `PRODUCTS.directoryPack.priceLabel` (£29).

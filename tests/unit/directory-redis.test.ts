@@ -17,7 +17,7 @@ vi.mock("@/lib/env", async (importOriginal) => {
 vi.mock("@/lib/email", async (importOriginal) => ({ ...(await importOriginal<object>()), sendEmail: vi.fn(async () => ({ id: "mock", mock: true })) }));
 
 const { DIRECTORY_INDEX_KEY, directoryRowKey, seedDirectoryPack, seedWriteProblem } = await import("@/lib/directory-redis");
-const { DirectoryPackUnavailableError, allDirectories, freeDirectories, redisDirectoryCount } = await import("@/lib/directories");
+const { DirectoryPackUnavailableError, allDirectories, freeDirectories } = await import("@/lib/directories");
 const { GET: downloadCsv } = await import("@/app/api/directory-pack/[id]/csv/route");
 const { POST: writeListings } = await import("@/app/api/directory-pack/[id]/listings/route");
 const { recordPackPayment } = await import("@/lib/directory-pack");
@@ -97,7 +97,6 @@ describe("reading the pack", () => {
   it("serves every seeded row from Redis, through the schema", async () => {
     await seedDirectoryPack(FIXTURE_CSV, { write: true, store: () => mem, print: () => {} });
     expect(await allDirectories()).toEqual(FIXTURE);
-    expect(await redisDirectoryCount()).toBe(FIXTURE.length);
     expect(m.warn).not.toHaveBeenCalled();
   });
 
@@ -105,15 +104,13 @@ describe("reading the pack", () => {
     m.localFallback = true;
     expect(await allDirectories()).toEqual(COMMITTED);
     expect(m.warn).toHaveBeenCalledWith(expect.stringContaining("committed top 20"), expect.objectContaining({ reason: "index_empty" }));
-    expect(await redisDirectoryCount()).toBeNull();
   });
 
-  it("local dev and e2e only: unreachable Redis falls back to the committed top 20, flagged in the logs, and the count is unknown", async () => {
+  it("local dev and e2e only: unreachable Redis falls back to the committed top 20, flagged in the logs", async () => {
     m.localFallback = true;
     mem.failing = true;
     expect(await allDirectories()).toEqual(COMMITTED);
     expect(m.warn).toHaveBeenCalledWith(expect.stringContaining("committed top 20"), expect.objectContaining({ reason: "redis_unreachable" }));
-    expect(await redisDirectoryCount()).toBeNull();
   });
 
   it.each([

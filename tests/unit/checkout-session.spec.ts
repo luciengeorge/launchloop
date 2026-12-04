@@ -70,7 +70,7 @@ test.describe("Checkout session params", () => {
 });
 
 test.describe("/api/checkout product guard", () => {
-  test("only the kit and the Directory Launch Pack get through", () => {
+  test("only the kit and the Directory Launch Pack get past the guard (/api/checkout then answers the pack with a 410)", () => {
     expect(checkoutRejection("kit")).toBeNull();
     expect(checkoutRejection("directoryPack")).toBeNull();
   });

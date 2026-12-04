@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
 import { ListingForm } from "@/components/directory-pack/listing-form";
 import { buttonVariants } from "@/components/ui/button";
@@ -6,7 +5,6 @@ import { listingFor, type ListingCopy } from "@/lib/copy";
 import { availableDirectories } from "@/lib/directories";
 import { submitUrl, utmLink, type Directory } from "@/lib/directory-csv";
 import { getPack, type DirectoryPack } from "@/lib/directory-pack";
-import { PAGES } from "@/lib/pages";
 import { SITE } from "@/lib/site";
 
 /** A paid pack's page. Unpaid ids, and a paid pack while the list is unavailable, get no rows at all. */
@@ -19,7 +17,6 @@ export async function PackView({ id }: { id: string }) {
         <p className="text-muted-foreground">
           Check the link in your receipt email. If you paid and it still doesn&apos;t open, email <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a> and we&apos;ll sort it out.
         </p>
-        <Link href={PAGES.directoryPack.path} className={buttonVariants({ variant: "outline" })}>About the Directory Launch Pack</Link>
       </div>
     );
   }

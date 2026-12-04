@@ -14,7 +14,7 @@ const HIDDEN = ROWS.slice(20);
 const NOTES = ROWS.flatMap((r) => [r.notes, r.our_submission_detail]).filter(Boolean);
 /** Paid-only text: that free text, and the name and url of every row past the free top 20. */
 const PAID_ONLY = [...NOTES, ...HIDDEN.flatMap((r) => [r.name, r.url])];
-const PUBLIC_PAGES = ["/free-startup-directories", "/directory-pack"];
+const PUBLIC_PAGES = ["/free-startup-directories"];
 
 async function staticChunks(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true, recursive: true });
@@ -65,39 +65,36 @@ test("free page: the brief's title, meta and H1, the top 20 from the CSV in rank
   for (const [i, q] of questions.entries()) expect(plain((await page.locator("#faq h3 + p").nth(i).textContent()) ?? "")).toContain(plain(q.acceptedAnswer.text));
   expect(JSON.stringify(nodes)).not.toContain(PRODUCTS.directoryPack.priceLabel);
   await expect(page.locator("main").getByRole("link", { name: "Product Hunt alternatives" }).first()).toHaveAttribute("href", "/blog/product-hunt-alternatives");
-  await expect(page.locator("main").getByRole("link", { name: "Directory Launch Pack" }).first()).toHaveAttribute("href", "/directory-pack");
+  await expect(page.locator('a[href^="/directory-pack"]')).toHaveCount(0);
+  await expect(page.getByTestId("pack-offer")).toHaveCount(0);
   await expect(page.locator("main").getByRole("link", { name: "OG preview tool" })).toHaveAttribute("href", "/tools/og-preview");
 });
 
-test("price not set: both pages say Coming soon with the pack waitlist, show no price and no Buy button, and checkout refuses", async ({ page, request }) => {
-  for (const path of PUBLIC_PAGES) {
-    await page.goto(path);
-    const offer = page.getByTestId("pack-offer");
-    await expect(offer).toContainText("Coming soon");
-    await expect(offer.getByTestId("waitlist-form")).toBeVisible();
-    await expect(page.getByRole("button", { name: /buy/i })).toHaveCount(0);
-    expect(await page.content()).not.toContain(PRODUCTS.directoryPack.priceLabel);
+test("discontinued: /directory-pack and /directory-pack/ redirect 308 to /free-startup-directories, the header sells the kit, and checkout answers 410", async ({ page, request }) => {
+  for (const path of ["/directory-pack", "/directory-pack/", "/directory-pack?utm_source=x"]) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(308);
+    expect(new URL(res.headers().location, "http://x").pathname, path).toBe("/free-startup-directories");
   }
-  // The site header keeps the kit CTA while the pack has no price.
+  await page.goto("/directory-pack");
+  await expect(page).toHaveURL(/\/free-startup-directories$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Free startup directories: 20 places to launch a startup in 2026");
+
   await page.goto("/");
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "Get my launch kit, £19" })).toHaveAttribute("href", "/?plan=kit#start");
   await expect(header.getByTestId("nav-pack-cta")).toHaveCount(0);
-  await expect(header.locator('a[href="/directory-pack"]')).toHaveCount(0);
+  await expect(header.locator('a[href^="/directory-pack"]')).toHaveCount(0);
   const res = await request.post("/api/checkout", { data: { product: "directoryPack" } });
-  expect(res.status()).toBe(503);
-  expect(await res.json()).toMatchObject({ code: "not_on_sale" });
+  expect(res.status()).toBe(410);
+  expect(await res.json()).toMatchObject({ code: "discontinued" });
 });
 
-test("pack waitlist signup is tagged for the pack", async ({ page }) => {
-  await page.goto("/directory-pack");
-  const offer = page.getByTestId("pack-offer");
-  const email = uniqueEmail("packwait");
-  const request = page.waitForRequest((req) => req.method() === "POST" && new URL(req.url()).pathname === "/api/waitlist");
-  await offer.getByRole("textbox", { name: "Email" }).fill(email);
-  await offer.getByRole("button", { name: "Join the waitlist" }).click();
-  expect((await request).postDataJSON()).toEqual({ email, source: "directory_pack_page" });
-  await expect(offer.getByTestId("waitlist-status")).toHaveText("You're on the waitlist. We'll email you when the Directory Launch Pack launches.");
+test("buyers' private access links are not redirected", async ({ request }) => {
+  const res = await request.get("/directory-pack/access/packNobodyPaid01234567", { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  expect(res.headers().location).toBeUndefined();
+  expect(await res.text()).toContain("find a paid pack at this link");
 });
 
 test("paid data never reaches unpaid visitors: not in the public pages' HTML or RSC payload, not in any client chunk, and the APIs answer 403", async ({ page, request }) => {
@@ -109,7 +106,7 @@ test("paid data never reaches unpaid visitors: not in the public pages' HTML or 
     expect(rsc.headers()["content-type"]).toContain("text/x-component");
     const bodies = { html: await html.text(), rsc: await rsc.text() };
     for (const [kind, body] of Object.entries(bodies)) {
-      expect(body, `${path} ${kind} renders the page`).toContain(path === "/directory-pack" ? "Directory Launch Pack" : FREE[19].name);
+      expect(body, `${path} ${kind} renders the page`).toContain(FREE[19].name);
       for (const text of PAID_ONLY) expect(body.includes(text), `${path} ${kind} leaks ${text.slice(0, 40)}`).toBe(false);
     }
   }

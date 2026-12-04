@@ -12,11 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Kit images are rendered from API routes, server actions and pages (via the ZIP); all need the fonts.
-  // The directory CSV is read with fs by the free page, the pack's pages and its API (the access CSV and listings routes).
+  // The directory CSV is read with fs by the free page, the pack's access page and its API (the access CSV and listings routes).
   outputFileTracingIncludes: {
     "/*": ["./assets/fonts/*.ttf"],
     "/free-startup-directories": ["./data/directory-pack/*.csv"],
-    "/directory-pack": ["./data/directory-pack/*.csv"],
     "/directory-pack/**": ["./data/directory-pack/*.csv"],
     "/api/directory-pack/**": ["./data/directory-pack/*.csv"],
   },
@@ -26,6 +25,9 @@ const nextConfig: NextConfig = {
       { source: "/og-preview", destination: "/tools/og-preview", permanent: true },
       // The example kit isn't a stored kit, so /kit/<its id> would render the kit page's not-found shell with a 200.
       { source: `/kit/${EXAMPLE_KIT.id}`, destination: EXAMPLE_KIT_PATH, permanent: true },
+      // The Directory Launch Pack is discontinued. Buyers' private /directory-pack/access/<id> links still work.
+      { source: "/directory-pack", destination: "/free-startup-directories", permanent: true },
+      { source: "/directory-pack/", destination: "/free-startup-directories", permanent: true },
     ];
   },
   headers() {

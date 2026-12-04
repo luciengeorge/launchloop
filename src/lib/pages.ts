@@ -102,14 +102,6 @@ export const PAGES = {
     updated: "2026-11-20",
     card: { eyebrow: "Free list", headline: "Free startup directories: 20 places to launch in 2026" },
   }),
-  directoryPack: core({
-    path: "/directory-pack",
-    title: "Directory Launch Pack: submit links and rules",
-    description:
-      "A researched database of startup directories with submit links, free and paid routes, badge and backlink rules, and listing copy written for each one.",
-    updated: "2026-11-16",
-    card: { eyebrow: "Directory Launch Pack", headline: "Every directory, its rules and your listing copy" },
-  }),
   terms: core({
     path: "/terms",
     title: "Terms of service: previews, kits and refunds",

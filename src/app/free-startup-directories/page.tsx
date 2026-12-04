@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PackOffer } from "@/components/directory-pack/pack-offer";
 import { JsonLd } from "@/components/json-ld";
 import { ScrollTable } from "@/components/scroll-table";
 import { BLOG_AUTHOR, longDate } from "@/lib/blog";
 import { freeDirectories } from "@/lib/directories";
 import { siteUrl } from "@/lib/env";
 import { PAGES } from "@/lib/pages";
-import { directoryPackOffer } from "@/lib/payments";
 import { PRODUCTS } from "@/lib/products";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbs, faqPage } from "@/lib/structured-data";
@@ -22,11 +20,7 @@ const COLUMNS = ["Directory", "Type", "Free route", "Queue or wait", "Badge or l
 const link = "font-medium text-foreground underline underline-offset-4 hover:decoration-2";
 
 /** `a` is the FAQPage JSON-LD text as the brief gives it; `answer` is the visible answer, which may add a link. */
-function faq(offer: { priceLabel: string } | null): { q: string; a: string; answer?: ReactNode }[] {
-  const kit = PRODUCTS.kit.priceLabel;
-  const pack = offer
-    ? `Yes: the Directory Launch Pack is a longer researched list with submit links, rules and a reusable fact sheet, for ${offer.priceLabel} once.`
-    : "We are putting together a Directory Launch Pack: a longer researched list with submit links, rules and a reusable fact sheet. It is not on sale yet.";
+function faq(): { q: string; a: string; answer?: ReactNode }[] {
   return [
     {
       q: "Which startup directories are free in 2026?",
@@ -66,33 +60,13 @@ function faq(offer: { priceLabel: string } | null): { q: string; a: string; answ
       q: "What is the difference between a launch board and a startup directory?",
       a: "A launch board (Product Hunt, Show HN, many weekly launchpads) is an event: people show up on a day or a week, vote or comment, and most of the traffic arrives then. A directory or alternatives catalogue is evergreen: people find you later through search or by browsing a category. Many sites mix both. The Type column is there so you can plan for a spike and for a listing that stays up.",
     },
-    {
-      q: "Is there a paid way to get a longer list?",
-      a: `${pack} This top-20 page stays free. The Launch Kit, which drafts your launch copy from a public repo or live URL, is ${kit} once and is on the pricing page today.`,
-      answer: (
-        <>
-          {offer ? (
-            <>
-              Yes: the <Link href={PAGES.directoryPack.path} className={link}>Directory Launch Pack</Link> is a longer researched list with submit links, rules and a reusable fact sheet, for {offer.priceLabel} once.
-            </>
-          ) : (
-            <>
-              We are putting together a <Link href={PAGES.directoryPack.path} className={link}>Directory Launch Pack</Link>: a longer researched list with submit links, rules and a reusable fact sheet. It is not on sale yet.
-            </>
-          )}{" "}
-          This top-20 page stays free. The Launch Kit, which drafts your launch copy from a public repo or live URL, is {kit} once and is on the{" "}
-          <Link href="/pricing" className={link}>pricing page</Link> today.
-        </>
-      ),
-    },
   ];
 }
 
 export default function FreeStartupDirectoriesPage() {
   const base = siteUrl();
   const rows = freeDirectories();
-  const offer = directoryPackOffer();
-  const questions = faq(offer);
+  const questions = faq();
   const reviewed = rows.map((r) => r.lastVerified).sort().at(-1) ?? page.updated;
   return (
     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
@@ -120,10 +94,6 @@ export default function FreeStartupDirectoriesPage() {
             <p>If you have just shipped a product and are wondering where to list it, start with a short list you can actually finish. This page is a free top-20 of startup directories and launch boards that still have a free way to submit in 2026. It is not a dump of every site that will take a URL.</p>
             <p>For each row we record what the directory&apos;s own pages say about the free route, the queue, any badge or link-back rule, and the date we last checked. Where we have submitted LaunchLoop ourselves, we say so. We do not invent traffic numbers or backlink claims.</p>
             <p>Pick a handful that match your audience, not all twenty in one afternoon. Launch boards such as Product Hunt or Show HN are a short spike. Evergreen directories are slower, but the listing can stay up.</p>
-            <p>
-              If you want the longer list we use internally, with submit links and a reusable fact sheet, that is the <Link href={PAGES.directoryPack.path} className={link}>Directory Launch Pack</Link>
-              {offer ? "." : " we are putting together."} This page stays free.
-            </p>
           </div>
         </header>
 
@@ -193,18 +163,11 @@ export default function FreeStartupDirectoriesPage() {
             <p>Each row comes from our own research notes and the directory&apos;s own pages. The Last verified date is the day we last loaded the directory&apos;s site and submit page. We only fill Link type from a live listing we have checked, so it says &ldquo;not checked&rdquo; until we have. Our submission is only filled where we have actually submitted LaunchLoop, from our own submission logs.</p>
           </section>
 
-          <section aria-labelledby="pack">
-            <h2 id="pack">The longer list (Directory Launch Pack)</h2>
-            <p>
-              The 20 rows above are the short, free list. The <Link href={PAGES.directoryPack.path} className={link}>Directory Launch Pack</Link> is the longer researched list we already use for our own submissions: more directories, the submit link, the free and paid routes, queue and badge rules, and a fact sheet you can reuse on each form.{" "}
-              {offer ? `It is ${offer.priceLabel} once, not a subscription.` : "We are putting that pack together now."}
-            </p>
+          <section aria-labelledby="launch-copy">
+            <h2 id="launch-copy">Launch copy</h2>
             <p>
               This top-20 page stays free. If you also need launch copy (a Product Hunt post, an X thread, a LinkedIn post and images, drafted from a public GitHub repo or a live URL), the <Link href="/pricing" className={link}>Launch Kit</Link> is {PRODUCTS.kit.priceLabel} once, with a 14-day refund, and you can <Link href="/#start" className={link}>try a free preview</Link> first.
             </p>
-            <div className="mt-6 max-w-md">
-              <PackOffer offer={offer} source="free_directories_page" />
-            </div>
           </section>
 
           <section aria-labelledby="faq-heading" id="faq" className="scroll-mt-20">

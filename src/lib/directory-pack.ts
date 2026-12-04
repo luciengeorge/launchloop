@@ -1,5 +1,4 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { generateListingCopy, listingLimits, type ListingCopy } from "./copy";
 import type { Directory } from "./directory-csv";
@@ -40,7 +39,6 @@ export const listingProductSchema = z.object({
 export type ListingProduct = z.output<typeof listingProductSchema>;
 
 const packKey = (id: string) => `dirpack:${id}`;
-export const newPackId = () => randomBytes(16).toString("base64url");
 export const packPath = (id: string) => `/directory-pack/access/${id}`;
 
 /** The pack APIs' 403 for any id that isn't a paid pack. */

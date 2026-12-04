@@ -340,10 +340,10 @@ describe("Product Hunt vs BetaList post", () => {
     for (const q of quotes) expect(logged, q).toContain(`"${q}"`);
   });
 
-  it("has no dashes in its own copy and names the Directory Launch Pack price from the product registry", () => {
+  it("has no dashes in its own copy and doesn't sell the discontinued Directory Launch Pack", () => {
     expect(source).not.toMatch(DASHES);
-    expect(source).toContain("PRODUCTS.directoryPack.priceLabel");
-    expect(source).toContain('href="/directory-pack"');
+    expect(source).not.toContain("directoryPack");
+    expect(source).not.toContain("/directory-pack");
     expect(source).toContain('href="/free-startup-directories"');
   });
 });
