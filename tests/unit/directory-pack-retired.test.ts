@@ -16,6 +16,14 @@ describe("the discontinued Directory Launch Pack", () => {
     ]);
   });
 
+  it("its old /og/directory-pack share card redirects permanently to the free list's card", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    expect(redirects.filter((r) => r.source.startsWith("/og/"))).toEqual([
+      { source: "/og/directory-pack", destination: "/og/free-startup-directories", permanent: true },
+    ]);
+    expect(cardPages().map((c) => c.slug)).toContain("free-startup-directories");
+  });
+
   it.each([false, true])("is not an indexable page or share card (calendar reward %s)", (calendarReward) => {
     expect(indexablePages({ calendarReward }).map((p) => p.path)).not.toContain("/directory-pack");
     expect(cardPages().map((c) => c.slug)).not.toContain("directory-pack");
