@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
       // The Directory Launch Pack is discontinued. Buyers' private /directory-pack/access/<id> links still work.
       { source: "/directory-pack", destination: "/free-startup-directories", permanent: true },
       { source: "/directory-pack/", destination: "/free-startup-directories", permanent: true },
+      // Cached social previews of the old sales page still point at its share card.
+      { source: "/og/directory-pack", destination: "/og/free-startup-directories", permanent: true },
     ];
   },
   headers() {

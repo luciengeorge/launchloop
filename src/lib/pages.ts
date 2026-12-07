@@ -32,11 +32,11 @@ const core = (page: CorePage): SitePage => ({ ...page, type: "website", image: {
 export const PAGES = {
   home: {
     path: "/",
-    title: `${SITE.name}: Turn your GitHub repo into a launch kit`,
+    title: `${SITE.name} (Launch Loop): GitHub repo to launch kit`,
     absoluteTitle: true,
     description:
-      "Paste your GitHub repo or live URL and LaunchLoop drafts your landing page copy, Product Hunt post, X thread, LinkedIn post and on-brand images. Free preview.",
-    updated: "2026-11-20",
+      "Paste a GitHub repo or live URL and LaunchLoop (Launch Loop) drafts landing page copy, Product Hunt post, X thread, LinkedIn post and images. Free preview.",
+    updated: "2026-12-07",
     type: "website",
     image: { url: "/opengraph-image", alt: `${SITE.name}: ${SITE.tagline}` },
   },
@@ -60,7 +60,7 @@ export const PAGES = {
     path: "/faq",
     title: "FAQ: launch kits, character limits and refunds",
     description: "How LaunchLoop reads your repo, where its launch advice comes from, what you get in the Launch Kit, the limits it enforces, refunds and Ship Loop.",
-    updated: "2026-10-26",
+    updated: "2026-12-07",
     card: { eyebrow: "FAQ", headline: "Launch kits, character limits and refunds" },
   }),
   guides: core({
@@ -99,7 +99,7 @@ export const PAGES = {
     path: "/free-startup-directories",
     title: "Free startup directories to launch on, 2026",
     description: "A free top-20 of startup directories you can submit to in 2026, with queues, badge rules and the date we last checked. No invented traffic figures.",
-    updated: "2026-11-20",
+    updated: "2026-12-04",
     card: { eyebrow: "Free list", headline: "Free startup directories: 20 places to launch in 2026" },
   }),
   terms: core({

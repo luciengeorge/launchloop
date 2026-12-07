@@ -69,7 +69,7 @@ export const ADVICE_SOURCES_Q = "Where does the advice come from?";
 export const FAQ = [
   {
     q: "What is LaunchLoop?",
-    a: "LaunchLoop turns an app you've built into a ready-to-post launch kit. Paste a public GitHub repo or your live URL and it reads your README, package.json, recent commits and landing page, writes a short product brief, then drafts all your launch copy and social images from it.",
+    a: "LaunchLoop (sometimes searched as Launch Loop) turns an app you've built into a ready-to-post launch kit. Paste a public GitHub repo or your live URL and it reads your README, package.json, recent commits and landing page, writes a short product brief, then drafts all your launch copy and social images from it.",
   },
   {
     q: `What do I get for ${KIT_PRICE_TOKEN}?`,
