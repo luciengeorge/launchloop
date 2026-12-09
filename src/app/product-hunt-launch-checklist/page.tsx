@@ -10,7 +10,7 @@ const g = guide("product-hunt-launch-checklist");
 export const metadata: Metadata = pageMetadata(guidePage(g));
 
 const SRC = {
-  launchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  launchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   share: "https://help.producthunt.com/en/articles/2690626-how-do-i-share-my-post",
   fairVoting: "https://help.producthunt.com/en/articles/11869098-how-does-product-hunt-ensure-fair-voting-and-prevent-spam-or-vote-manipulation",
@@ -61,7 +61,7 @@ export default function ProductHuntChecklistPage() {
 
       <h2 id="rules">The rules that get launches penalised</h2>
       <p>
-        Product Hunt explicitly bans asking for upvotes. Its <a href={SRC.launchGuide}>Launch Guide</a> says{" "}
+        Product Hunt explicitly bans asking for upvotes. Its Launch Guide (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026) says{" "}
         <q>never ask outright for upvotes or run anything that requires them. It breaks Product Hunt&apos;s rules and can get your launch disqualified.</q> Sharing a direct
         link is fine: the help center&apos;s <a href={SRC.share}>How do I share my post?</a> says{" "}
         <q>You’re welcome to share a direct link to your post with your community, friends, or users.</q> Product Hunt&apos;s{" "}

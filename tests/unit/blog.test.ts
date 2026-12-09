@@ -114,7 +114,7 @@ describe("Product Hunt launch tools post", () => {
     s.replace(/\{" "\}/g, " ").replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 
   it("has the approved title and slug, is dated 27 October 2026, and says best only in the meta description", () => {
-    expect(p).toMatchObject({ slug: "product-hunt-launch-tools", title: "Product Hunt launch tools, tested on one repo", published: "2026-10-27", updated: "2026-10-27" });
+    expect(p).toMatchObject({ slug: "product-hunt-launch-tools", title: "Product Hunt launch tools, tested on one repo", published: "2026-10-27", updated: "2026-12-09" });
     expect(fullTitle(p.metaTitle)).toBe("Product Hunt launch tools, tested on one repo · LaunchLoop");
     expect(p.description).toMatch(/best Product Hunt launch tools/);
     expect(`${p.title} ${p.metaTitle}`).not.toMatch(/best/i);
@@ -288,7 +288,7 @@ describe("ChatGPT vs launch kits post", () => {
       slug: "chatgpt-vs-product-hunt-launch-kits",
       title: "Can ChatGPT write your Product Hunt launch copy, or do you need a launch kit?",
       published: "2026-11-10",
-      updated: "2026-11-10",
+      updated: "2026-12-09",
     });
     expect(fullTitle(p.metaTitle)).toBe("Can ChatGPT write Product Hunt launch copy? · LaunchLoop");
     expect(`${p.title} ${p.metaTitle}`).not.toMatch(/\bbest\b/i);

@@ -22,7 +22,7 @@ const REPO = {
 } as const;
 
 const PH = {
-  launchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  launchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   howToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   preparing: "https://www.producthunt.com/launch/preparing-for-launch",
 } as const;
@@ -158,7 +158,7 @@ export default function ProductHuntLaunchToolsPostPage() {
       <p>Product Hunt states its limits on three pages, and they don&apos;t all agree. All three were read on 27 October 2026.</p>
       <ul>
         <li>
-          <strong>Tagline: 60 characters.</strong> The <a href={PH.launchGuide}>Launch Guide</a> says the <q>tagline caps at 60 characters</q>, and{" "}
+          <strong>Tagline: 60 characters.</strong> The Launch Guide (<a href={PH.launchGuide}>archived copy</a>, captured 20 October 2026) says the <q>tagline caps at 60 characters</q>, and{" "}
           <a href={PH.preparing}>Preparing for launch</a> lists <q>Tagline (max 60 characters)</q>.
         </li>
         <li>
@@ -567,7 +567,7 @@ export default function ProductHuntLaunchToolsPostPage() {
       </p>
       <ul>
         <li>
-          <a href={PH.launchGuide}>Launch Guide</a>, <a href={PH.howToPost}>How to post a product</a> and <a href={PH.preparing}>Preparing for launch</a>, Product Hunt
+          <a href={PH.launchGuide}>Launch Guide</a> (archived copy captured 20 October 2026; we read the live article on 27 October 2026 and it now returns 404), <a href={PH.howToPost}>How to post a product</a> and <a href={PH.preparing}>Preparing for launch</a>, Product Hunt
         </li>
         <li><a href={REPO.tree}>emilkowalski/sonner at commit 8e4662b</a> and its <a href={REPO.license}>MIT licence</a>, GitHub</li>
         <li><a href={TOOL.launchloopPricing}>Pricing</a> and <a href={TOOL.launchloopHome}>homepage</a>, LaunchLoop</li>

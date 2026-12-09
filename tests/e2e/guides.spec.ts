@@ -82,7 +82,7 @@ test("Product Hunt checklist quotes and links Product Hunt's own pages on upvote
   await page.goto("/product-hunt-launch-checklist");
   const rules = page.locator("h2#rules + p");
   for (const href of [
-    "https://help.producthunt.com/en/articles/17350772-launch-guide",
+    "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
     "https://help.producthunt.com/en/articles/2690626-how-do-i-share-my-post",
     "https://help.producthunt.com/en/articles/11869098-how-does-product-hunt-ensure-fair-voting-and-prevent-spam-or-vote-manipulation",
     "https://www.producthunt.com/launch/launch-day-questions",

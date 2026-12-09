@@ -20,7 +20,7 @@ const SRC = {
   startkitzKit: "https://startkitz.com/product-hunt-launch-kit",
   overnight: "https://www.overnightcut.com/tools/launch-copy-writer",
   shipproof: "https://shipproof.io/tools/launch-copy",
-  phLaunchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  phLaunchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   phHowToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   phPreparing: "https://www.producthunt.com/launch/preparing-for-launch",
   phBuildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
@@ -60,7 +60,7 @@ export default function ChatgptVsKitsPage() {
       <p>
         <a href={SRC.phPreparing}>Preparing for launch</a>, re-read on 10 November 2026, says <q>Tagline (up to 60 characters)</q> and <q>Description (up to 500 characters)</q>. The
         same two lines appear in Product Hunt&apos;s current help article, <a href={SRC.phBuildPage}>4. Build your product page</a>. As of 27 October 2026, the{" "}
-        <a href={SRC.phLaunchGuide}>Launch Guide</a> said <q>260 characters max</q> and <a href={SRC.phHowToPost}>How to post a product</a> said <q>within 260 characters</q>. On 10
+        Launch Guide (<a href={SRC.phLaunchGuide}>archived copy</a>, captured 20 October 2026) said <q>260 characters max</q> and <a href={SRC.phHowToPost}>How to post a product</a> said <q>within 260 characters</q>. On 10
         November 2026 that Launch Guide URL returned 404, and How to post a product no longer contains the 260-character line; it now points at the current Build your product page
         article. We still note whether each description would have fitted the older 260-character figure, dated to that 27 October 2026 check. Preparing for launch also says, of the
         Maker comment, <q>You have up to 5,000 characters</q>.
@@ -266,7 +266,7 @@ export default function ChatgptVsKitsPage() {
         <li>
           <a href={SRC.phPreparing}>Preparing for launch</a> and <a href={SRC.phBuildPage}>4. Build your product page</a>, Product Hunt (re-read 10 November 2026);{" "}
           <a href={SRC.phHowToPost}>How to post a product</a>; and the{" "}
-          <a href={SRC.phLaunchGuide}>Launch Guide article that returned 404</a> on 10 November 2026 (source of the 27 October 2026 260-character quote)
+          Launch Guide article that returned 404 on 10 November 2026 (<a href={SRC.phLaunchGuide}>archived copy</a> captured 20 October 2026; source of the 27 October 2026 260-character quote)
         </li>
         <li><a href={SRC.launchTools}>Product Hunt launch tools, tested on one repo</a></li>
         <li><a href={SRC.pricing}>LaunchLoop pricing</a></li>
