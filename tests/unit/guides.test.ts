@@ -37,7 +37,7 @@ describe("guide registry", () => {
       expect(g.published <= g.updated, g.slug).toBe(true);
       if (firstPublished[g.slug]) expect(g.published, g.slug).toBe(firstPublished[g.slug]);
     }
-    expect(guide("product-hunt-launch-checklist")).toMatchObject({ published: "2026-10-15", updated: "2026-10-20" });
+    expect(guide("product-hunt-launch-checklist")).toMatchObject({ published: "2026-10-15", updated: "2026-12-09" });
   });
 
   it("has unique slugs, meta titles and descriptions, including against blog posts", () => {
