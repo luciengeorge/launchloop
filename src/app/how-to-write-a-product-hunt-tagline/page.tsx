@@ -14,6 +14,7 @@ export const metadata: Metadata = pageMetadata(guidePage(g));
 const SRC = {
   launchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
   howToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
+  buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   preparing: "https://www.producthunt.com/launch/preparing-for-launch",
 } as const;
 
@@ -67,7 +68,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "What is the difference between a Product Hunt tagline and the description?",
-    a: "The tagline is one line of up to 60 characters that sits under your product name in the feed and earns the click. The description, up to 260 characters according to Product Hunt's Launch Guide and help center, is the next level of detail on your launch page: the problem, how the product works and what makes it different.",
+    a: "The tagline is one line of up to 60 characters that sits under your product name in the feed and earns the click. The description, which Product Hunt allows up to 500 characters (we recommend 260 or under), is the next level of detail on your launch page: the problem, how the product works and what makes it different.",
   },
   {
     q: "Should I mention AI in my Product Hunt tagline?",
@@ -176,7 +177,7 @@ export default function ProductHuntTaglineGuidePage() {
         <li><strong>A slogan that needs context.</strong> A pun that only lands once you know the product won&apos;t earn the click that would give people the context.</li>
         <li><strong>Claims you can&apos;t back up.</strong> &ldquo;#1&rdquo;, &ldquo;fastest&rdquo; and &ldquo;best&rdquo; invite doubt, and break Product Hunt&apos;s no over-the-top language rule.</li>
         <li><strong>An audience of everyone.</strong> &ldquo;For teams&rdquo; or &ldquo;for creators&rdquo; tells nobody it is for them.</li>
-        <li><strong>Repeating the tagline in the description.</strong> You have 60 characters plus 260 more. Don&apos;t spend the second allowance saying the same thing.</li>
+        <li><strong>Repeating the tagline in the description.</strong> You have 60 characters, then a description of up to 500 (we recommend 260 or under). Don&apos;t spend it saying the same thing.</li>
       </ul>
 
       <h2 id="listing">How the tagline works with the rest of the listing</h2>
@@ -189,8 +190,8 @@ export default function ProductHuntTaglineGuidePage() {
         </li>
         <li><strong>Tagline:</strong> what it does, and for whom. Its one job is the click.</li>
         <li>
-          <strong>Description:</strong> the next level of detail on your launch page. The Launch Guide and help center cap it at 260 characters (the older launch preparation page
-          still says 500, so write to 260). Cover the problem, how the product works and one detail only you can claim.
+          <strong>Description:</strong> the next level of detail on your launch page. Product Hunt&apos;s help article <a href={SRC.buildPage}>Build your product page</a> allows up to
+          500 characters (checked 9 December 2026). We recommend 260 or under. Cover the problem, how the product works and one detail only you can claim.
         </li>
         <li>
           <strong>Gallery:</strong> at least two images, with 1270×760 recommended, according to the help center. Make the first image show the tagline&apos;s promise
@@ -243,6 +244,7 @@ export default function ProductHuntTaglineGuidePage() {
         <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center</li>
         <li><a href={SRC.preparing}>Preparing for launch</a>, Product Hunt</li>
+        <li><a href={SRC.buildPage}>4. Build your product page</a>, Product Hunt Help Center (description limit, checked 9 December 2026)</li>
       </ul>
     </GuideLayout>
   );

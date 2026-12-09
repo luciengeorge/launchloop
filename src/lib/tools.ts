@@ -17,7 +17,7 @@ export const TAGLINE_CHECKER: Tool = {
   description:
     "Free Product Hunt tagline checker: live 60-character count and tips, or generate 3 taglines from your GitHub repo. Then get the full launch kit.",
   imageAlt: "Product Hunt tagline checker by LaunchLoop: live 60-character count, checklist and feed preview",
-  updated: "2026-10-15",
+  updated: "2026-12-09",
 };
 
 export const OG_PREVIEW: Tool = {

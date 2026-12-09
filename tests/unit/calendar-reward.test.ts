@@ -56,7 +56,7 @@ describe("newsletter-calendar-reward on", () => {
     flag.on = true;
     const entries = await sitemap();
     for (const p of REWARD_PATHS) expect(entries.filter((e) => new URL(e.url).pathname === p), p).toHaveLength(1);
-    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-11-06");
+    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-12-09");
     expect(entries.find((e) => e.url.endsWith("/newsletter/1"))?.lastModified).toBe("2026-10-27");
     expect(entries).toHaveLength(indexablePages().length + 3);
   });

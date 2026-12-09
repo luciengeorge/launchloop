@@ -4,6 +4,8 @@ export const LIMITS = {
   phTagline: 60,
   phDescription: 260,
   phMakerComment: 1000,
+  /** Product Hunt launch tags (topics) per launch. */
+  phTopics: 3,
   xPost: 280,
   xThreadMin: 5,
   xThreadMax: 7,

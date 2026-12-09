@@ -169,7 +169,7 @@ function guessTopics(brief: Brief): string[] {
   add("Design Tools", /\b(design|figma|image|colou?r|ui)\b/);
   add("Marketing", /\b(marketing|seo|launch|social|copy)\b/);
   if (topics.length === 0) topics.push("Productivity", "Tech");
-  return topics.slice(0, 3);
+  return topics.slice(0, LIMITS.phTopics);
 }
 
 function checkText(label: string, text: string, limit: number, problems: string[], measure = charLength) {
@@ -193,7 +193,7 @@ export function contentRubric(c: KitContent): string[] {
   const problems: string[] = [];
   const l = c.landing;
   if (l.features.length < 3 || l.features.length > 6) problems.push(`landing.features has ${l.features.length} items; it must have 3-6.`);
-  if (c.productHunt.topics.length > 3) problems.push(`productHunt.topics has ${c.productHunt.topics.length} items; use at most 3.`);
+  if (c.productHunt.topics.length > LIMITS.phTopics) problems.push(`productHunt.topics has ${c.productHunt.topics.length} items; use at most ${LIMITS.phTopics}.`);
   checkText("landing.headline", l.headline, LIMITS.landingHeadline, problems);
   checkText("landing.subheadline", l.subheadline, LIMITS.landingSubheadline, problems);
   checkText("landing.cta", l.cta, LIMITS.landingCta, problems);
@@ -258,7 +258,7 @@ export function enforceContent(c: KitContent): KitContent {
       tagline: t(c.productHunt.tagline, LIMITS.phTagline),
       description: t(c.productHunt.description, LIMITS.phDescription),
       makerComment: t(c.productHunt.makerComment, LIMITS.phMakerComment),
-      topics: c.productHunt.topics.slice(0, 3),
+      topics: c.productHunt.topics.slice(0, LIMITS.phTopics),
     },
     xThread: thread,
     linkedin: t(c.linkedin, LIMITS.linkedin),
@@ -442,7 +442,7 @@ const SECTIONS: { [K in KitSection]: SectionSpec<unknown> } = {
     schema: kitContentSchema.shape.productHunt,
     speed: "fast",
     prompt: (_b, preview) =>
-      `Write the Product Hunt post as JSON: { "name" (max ${LIMITS.phName}), "tagline" (use exactly: "${preview.tagline}"), "description" (max ${LIMITS.phDescription}), "makerComment" (first comment from the maker: the story, what it does, an honest ask for feedback; max ${LIMITS.phMakerComment}), "topics": [up to 3 Product Hunt topics] }`,
+      `Write the Product Hunt post as JSON: { "name" (max ${LIMITS.phName}), "tagline" (use exactly: "${preview.tagline}"), "description" (max ${LIMITS.phDescription}), "makerComment" (first comment from the maker: the story, what it does, an honest ask for feedback; max ${LIMITS.phMakerComment}), "topics": [up to ${LIMITS.phTopics} Product Hunt topics] }`,
     toContent: (v) => ({ productHunt: v as KitContent["productHunt"] }),
   },
   xThread: {

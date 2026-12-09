@@ -60,7 +60,7 @@ export const PH_FIELD_ROWS: readonly FieldRow[] = [
   {
     field: "Launch tags",
     phRule: `Required, up to ${PH_LIMITS.launchTags}.`,
-    kitOutput: `Up to ${PH_LIMITS.launchTags} suggested topics. You pick the matching tags in Product Hunt's own picker.`,
+    kitOutput: `Up to ${LIMITS.phTopics} suggested topics. You pick the matching tags in Product Hunt's own picker.`,
   },
   {
     field: "Gallery images",

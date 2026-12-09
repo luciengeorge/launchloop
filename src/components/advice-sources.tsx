@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { IMAGE_VARIANTS } from "@/lib/image-variants";
 import { LIMITS } from "@/lib/limits";
+import { PH_LIMITS } from "@/lib/ph-launch-kit";
 import { OG_PREVIEW } from "@/lib/tools";
 
 /** Only list a rule as followed if the prompts or rubric in src/lib/copy.ts (or the sizes in image-variants.ts) actually apply it. */
 const SRC = {
   phLaunchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  phBuildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   phHowToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   hnGuidelines: "https://news.ycombinator.com/newsguidelines.html",
   showHn: "https://news.ycombinator.com/showhn.html",
@@ -29,9 +31,10 @@ export function AdviceSources() {
       <ul>
         <li>
           <strong>
-            Product Hunt tagline, description and topics: {LIMITS.phTagline} characters, {LIMITS.phDescription} characters and up to three topics.
+            Product Hunt tagline, description and topics: {LIMITS.phTagline} characters, up to {PH_LIMITS.description} characters and up to three topics.
           </strong>{" "}
-          All three come from Product Hunt&apos;s <a href={SRC.phLaunchGuide}>Launch Guide</a>. LaunchLoop checks every kit against them and trims anything over the limit. For
+          All three come from Product Hunt&apos;s help article <a href={SRC.phBuildPage}>Build your product page</a> (checked 9 December 2026). We recommend a description of{" "}
+          {LIMITS.phDescription} characters or under, so that is what LaunchLoop writes. LaunchLoop checks every kit against these limits and trims anything over them. For
           the writing side, read <Link href="/how-to-write-a-product-hunt-tagline">how to write a Product Hunt tagline</Link>.
         </li>
         <li>

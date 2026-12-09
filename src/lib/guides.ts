@@ -19,7 +19,7 @@ export const GUIDES: Guide[] = [
     description:
       "A step-by-step Product Hunt launch checklist: what to prepare a week out, tagline and description limits, gallery image sizes and launch-day timing.",
     published: "2026-10-15",
-    updated: "2026-10-20",
+    updated: "2026-12-09",
   },
   {
     slug: "how-to-launch-a-vibe-coded-app",
@@ -46,7 +46,7 @@ export const GUIDES: Guide[] = [
     description:
       "How to write a Product Hunt tagline that earns the click: six formulas, good and weak examples, mistakes to avoid, and how it fits with your listing.",
     published: "2026-10-18",
-    updated: "2026-10-18",
+    updated: "2026-12-09",
   },
   {
     slug: "how-to-promote-on-reddit",
@@ -80,7 +80,7 @@ export const LAUNCH_CALENDAR: Guide = {
   description:
     "What to do on each day of the week before a launch: Product Hunt, your share card, BetaList, Indie Hackers and free directories, with a source for each task.",
   published: "2026-11-06",
-  updated: "2026-11-06",
+  updated: "2026-12-09",
 };
 
 export const guidePath = (g: Pick<Guide, "slug">) => `/${g.slug}`;

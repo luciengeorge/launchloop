@@ -11,6 +11,7 @@ export const metadata: Metadata = pageMetadata(guidePage(g));
 
 const SRC = {
   launchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   share: "https://help.producthunt.com/en/articles/2690626-how-do-i-share-my-post",
   fairVoting: "https://help.producthunt.com/en/articles/11869098-how-does-product-hunt-ensure-fair-voting-and-prevent-spam-or-vote-manipulation",
   launchDayQuestions: "https://www.producthunt.com/launch/launch-day-questions",
@@ -42,7 +43,7 @@ export default function ProductHuntChecklistPage() {
           Test yours with the free <Link href="/tools/product-hunt-tagline-checker">Product Hunt tagline checker</Link>, and see{" "}
           <Link href="/how-to-write-a-product-hunt-tagline">how to write a Product Hunt tagline</Link> for formulas and examples.
         </li>
-        <li><strong>Description: 260 characters maximum.</strong> The problem, what the product does about it, and one concrete detail that only your product can claim.</li>
+        <li><strong>Description: Product Hunt allows up to 500 characters; we recommend 260 or under.</strong> Source: <a href={SRC.buildPage}>Build your product page</a>, checked 9 December 2026. The problem, what the product does about it, and one concrete detail that only your product can claim.</li>
         <li><strong>Topics:</strong> up to three that match where your users browse.</li>
         <li><strong>Maker comment:</strong> the first comment, posted as soon as you go live. Why you built it, what it does today, what is next, and a specific question you want answered.</li>
       </ul>
