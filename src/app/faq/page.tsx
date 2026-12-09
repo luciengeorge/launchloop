@@ -59,7 +59,14 @@ export default async function FaqPage() {
           </section>
         ))}
       </div>
-      <p className="mt-12">
+      <p className="mt-12 text-muted-foreground">
+        Launching on Product Hunt?{" "}
+        <Link href="/product-hunt-launch-kit" className="font-medium text-primary-text underline underline-offset-4">
+          See which Product Hunt fields the kit fills, with each character limit
+        </Link>
+        .
+      </p>
+      <p className="mt-4">
         <Link href="/#start" className="font-medium text-primary-text underline underline-offset-4">
           Get your free preview
         </Link>

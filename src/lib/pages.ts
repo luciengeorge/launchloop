@@ -36,7 +36,7 @@ export const PAGES = {
     absoluteTitle: true,
     description:
       "Paste a GitHub repo or live URL and LaunchLoop (Launch Loop) drafts landing page copy, Product Hunt post, X thread, LinkedIn post and images. Free preview.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     type: "website",
     image: { url: "/opengraph-image", alt: `${SITE.name}: ${SITE.tagline}` },
   },
@@ -60,7 +60,7 @@ export const PAGES = {
     path: "/faq",
     title: "FAQ: launch kits, character limits and refunds",
     description: "How LaunchLoop reads your repo, where its launch advice comes from, what you get in the Launch Kit, the limits it enforces, refunds and Ship Loop.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     card: { eyebrow: "FAQ", headline: "Launch kits, character limits and refunds" },
   }),
   guides: core({
@@ -94,6 +94,15 @@ export const PAGES = {
       "What data LaunchLoop collects when you preview or buy a launch kit, why we need it, who we share it with, how long we keep it and how to use your rights.",
     updated: "2026-10-27",
     card: { eyebrow: "Privacy", headline: "What we collect and why" },
+  }),
+  productHuntLaunchKit: core({
+    path: "/product-hunt-launch-kit",
+    title: "Product Hunt launch kit generator from your GitHub repo",
+    absoluteTitle: true,
+    description:
+      "Paste a GitHub repo or live URL and LaunchLoop drafts your Product Hunt name, tagline, description, topics and maker comment. See each field's limit.",
+    updated: "2026-12-09",
+    card: { eyebrow: "Product Hunt launch kit", headline: "Tagline, description and maker comment from your repo" },
   }),
   freeDirectories: core({
     path: "/free-startup-directories",
