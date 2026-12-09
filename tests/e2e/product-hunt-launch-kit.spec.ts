@@ -96,3 +96,13 @@ test("home page and /faq link to the page, and the sitemap and llms.txt list it"
   expect(await (await request.get("/llms-full.txt")).text()).toContain("/product-hunt-launch-kit");
   expect((await request.get("/og/product-hunt-launch-kit")).status()).toBe(200);
 });
+
+for (const path of ["/product-hunt-launch-kit", "/free-startup-directories"]) {
+  test(`${path} does not scroll sideways at a 390px viewport`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    console.log(`scrollWidth ${path} @390: ${width}`);
+    expect(width).toBeLessThanOrEqual(390);
+  });
+}

@@ -33,17 +33,25 @@ describe("Product Hunt field table", () => {
     expect(PH_LIMITS).toEqual({ name: 40, tagline: 60, description: 500, launchTags: 3, firstComment: 5000, promoOffer: 25, promoCode: 15 });
   });
 
-  it("every kit output stays within the Product Hunt limit it is matched to", () => {
-    expect(LIMITS.phName).toBeLessThanOrEqual(PH_LIMITS.name);
-    expect(LIMITS.phTagline).toBeLessThanOrEqual(PH_LIMITS.tagline);
-    expect(LIMITS.phDescription).toBeLessThanOrEqual(PH_LIMITS.description);
-    expect(LIMITS.phMakerComment).toBeLessThanOrEqual(PH_LIMITS.firstComment);
+  it("the kit caps the page states are the kit's real limits (hard-coded, so a change to LIMITS fails here)", () => {
+    expect(LIMITS.phName).toBe(40);
+    expect(LIMITS.phTagline).toBe(60);
+    expect(LIMITS.phDescription).toBe(260);
+    expect(LIMITS.phMakerComment).toBe(1000);
+  });
+
+  it("every kit output row states those caps in words", () => {
+    const row = (field: string) => PH_FIELD_ROWS.find((r) => r.field === field)?.kitOutput ?? "";
+    expect(row("Name")).toContain("trimmed to 40 characters");
+    expect(row("Tagline")).toContain("60 characters or fewer");
+    expect(row("Description")).toContain("260 characters or fewer");
+    expect(row("Launch tags")).toContain("Up to 3 suggested topics");
+    expect(row("First comment (maker comment)")).toContain("1,000 characters or fewer");
   });
 
   it("covers every field the kit writes", () => {
     const fields = PH_FIELD_ROWS.map((r) => r.field);
     expect(fields).toEqual(expect.arrayContaining(["Name", "Tagline", "Description", "Launch tags", "Gallery images", "First comment (maker comment)"]));
-    expect(PH_FIELD_ROWS.find((r) => r.field === "Description")?.kitOutput).toContain(`${LIMITS.phDescription} characters or fewer`);
   });
 });
 
