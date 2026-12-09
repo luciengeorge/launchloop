@@ -6,7 +6,7 @@ import { OG_PREVIEW } from "@/lib/tools";
 
 /** Only list a rule as followed if the prompts or rubric in src/lib/copy.ts (or the sizes in image-variants.ts) actually apply it. */
 const SRC = {
-  phLaunchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  phLaunchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   phBuildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   phHowToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   hnGuidelines: "https://news.ycombinator.com/newsguidelines.html",
@@ -41,7 +41,7 @@ export function AdviceSources() {
           <strong>Product Hunt gallery image: {size("ph")}.</strong> The size Product Hunt&apos;s <a href={SRC.phHowToPost}>How to post a product</a> page recommends.
         </li>
         <li>
-          <strong>Never asking for upvotes.</strong> Product Hunt&apos;s Launch Guide says never to ask outright for upvotes, and the{" "}
+          <strong>Never asking for upvotes.</strong> Product Hunt&apos;s <a href={SRC.phBuildPage}>Build your product page</a> article says to ask for feedback, never for upvotes, and the{" "}
           <a href={SRC.hnGuidelines}>Hacker News guidelines</a> say <q>Don&apos;t solicit upvotes, comments, or submissions.</q> LaunchLoop&apos;s prompts forbid vote
           requests, every draft is checked for them, and any it finds are removed. The launch-day checklist says to ask for feedback, not votes. More in the{" "}
           <Link href="/product-hunt-launch-checklist#rules">Product Hunt launch checklist</Link>.
@@ -85,7 +85,7 @@ export function AdviceSources() {
       <p>
         <strong>Treat the copy as a first draft.</strong> Check every fact, then edit it until it sounds like you. Some platforms ask for your own words: the{" "}
         <a href={SRC.hnGuidelines}>Hacker News guidelines</a> say <q>Please don&apos;t put generated text in HN posts.</q> HN moderator dang&apos;s{" "}
-        <a href={SRC.showHnTips}>Show HN tips</a> put it as <q>Write your text by hand.</q> Product Hunt&apos;s <a href={SRC.phLaunchGuide}>Launch Guide</a> asks for a genuine
+        <a href={SRC.showHnTips}>Show HN tips</a> put it as <q>Write your text by hand.</q> Product Hunt&apos;s Launch Guide (<a href={SRC.phLaunchGuide}>archived copy</a>, captured 20 October 2026) asks for a genuine
         first comment, so make the maker comment yours before you post it.
       </p>
 

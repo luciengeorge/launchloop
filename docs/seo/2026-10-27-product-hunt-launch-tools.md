@@ -7,7 +7,7 @@ Blog post for `/blog`, from the outline of Sunday 25 October 2026 (`2026-10-25-o
 **URL:** `/blog/product-hunt-launch-tools`
 **Title:** `Product Hunt launch tools, tested on one repo · LaunchLoop` (58 characters; metaTitle 45, inside the 37 to 46 house range)
 **Description:** `Looking for the best Product Hunt launch tools? We ran one open-source repo through 10 free tiers and checked the copy and images against Product Hunt specs.` (157 characters)
-**H1:** Product Hunt launch tools, tested on one repo. **Published and updated:** 2026-10-27 (bump both in `src/lib/blog.ts` if it merges on another day). **Byline:** Lucien George. **Reading time:** 21 minutes (4,164 words in the rendered body at 200 words a minute, counted the way `tests/e2e/blog.spec.ts` counts: the innerText of `article > div`, split on whitespace; the e2e suite recounts it).
+**H1:** Product Hunt launch tools, tested on one repo. **Published and updated:** 2026-10-27 (bump both in `src/lib/blog.ts` if it merges on another day). **Byline:** Lucien George. **Reading time:** 22 minutes (4,223 words in the rendered body as of 9 December 2026, after the archived Launch Guide labels; 4,164 on 27 October 2026 at 200 words a minute, counted the way `tests/e2e/blog.spec.ts` counts: the innerText of `article > div`, split on whitespace; the e2e suite recounts it).
 
 "Best" appears only in the meta description and the first FAQ question, where it is answered per job rather than with a pick. There are no scores, rankings, winner or percentages (n = 10).
 

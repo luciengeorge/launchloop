@@ -12,7 +12,7 @@ const g = guide("how-to-write-a-product-hunt-tagline");
 export const metadata: Metadata = pageMetadata(guidePage(g));
 
 const SRC = {
-  launchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  launchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   howToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
   preparing: "https://www.producthunt.com/launch/preparing-for-launch",
@@ -64,7 +64,7 @@ const EXAMPLES = [
 const FAQ: FaqItem[] = [
   {
     q: "How many characters can a Product Hunt tagline have?",
-    a: "60, including spaces. Product Hunt's Launch Guide and its launch preparation page both give 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
+    a: "60, including spaces. Product Hunt's Build your product page help article and its launch preparation page both give 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
   },
   {
     q: "What is the difference between a Product Hunt tagline and the description?",
@@ -97,7 +97,7 @@ export default function ProductHuntTaglineGuidePage() {
       <h2 id="what-product-hunt-asks-for">What Product Hunt asks for</h2>
       <ul>
         <li>
-          <strong>60 characters at most.</strong> Both the <a href={SRC.launchGuide}>Launch Guide</a> and the <a href={SRC.preparing}>launch preparation page</a> give the same
+          <strong>60 characters at most.</strong> Both Product Hunt&apos;s <a href={SRC.buildPage}>Build your product page</a> article and the <a href={SRC.preparing}>launch preparation page</a> give the same
           limit.
         </li>
         <li>
@@ -198,7 +198,7 @@ export default function ProductHuntTaglineGuidePage() {
           happening. If the tagline says &ldquo;CSV to dashboard&rdquo;, image one is a CSV becoming a dashboard.
         </li>
         <li>
-          <strong>First comment:</strong> the story. The <a href={SRC.launchGuide}>Launch Guide</a> calls it the Maker comment, says it sets the tone for the whole conversation,
+          <strong>First comment:</strong> the story. The Launch Guide (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026) calls it the Maker comment, says it sets the tone for the whole conversation,
           and suggests covering your product, your team, what makes it unique and the story behind the build.
         </li>
       </ul>
@@ -241,7 +241,7 @@ export default function ProductHuntTaglineGuidePage() {
 
       <h2 id="sources">Sources</h2>
       <ul>
-        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center</li>
+        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center</li>
         <li><a href={SRC.preparing}>Preparing for launch</a>, Product Hunt</li>
         <li><a href={SRC.buildPage}>4. Build your product page</a>, Product Hunt Help Center (description limit, checked 9 December 2026)</li>

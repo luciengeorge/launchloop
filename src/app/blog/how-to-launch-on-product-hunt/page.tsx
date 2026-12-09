@@ -15,7 +15,7 @@ const HELP = "https://help.producthunt.com/en/articles";
 const LAUNCH = "https://www.producthunt.com/launch";
 
 const SRC = {
-  launchGuide: `${HELP}/17350772-launch-guide`,
+  launchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   howToPost: `${HELP}/479557-how-to-post-a-product`,
   access: `${HELP}/481909-how-can-i-get-access-to-post`,
   community: `${HELP}/3615694-community-guidelines`,
@@ -73,7 +73,7 @@ export default function ProductHuntLaunchPostPage() {
   return (
     <BlogPostLayout post={p}>
       <p>
-        Product Hunt publishes a lot about how it wants you to launch: a <a href={SRC.launchGuide}>Launch Guide</a> in its help center, a longer launch guide on producthunt.com,
+        Product Hunt publishes a lot about how it wants you to launch: a Launch Guide in its help center (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026), a longer launch guide on producthunt.com,
         and posting, commenting and community guidelines. This post explains how launching on Product Hunt works according to those pages: how the site ranks launches, whether
         yours is a good fit, who can post, the rules on upvotes, what the listing needs and what launch day and the weeks after look like. Every rule is quoted and linked, so
         you can check it yourself.
@@ -401,7 +401,7 @@ export default function ProductHuntLaunchPostPage() {
         always agree with each other, and they change without notice, so check the links before you launch.
       </p>
       <ul>
-        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center</li>
+        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center (dated May 2025)</li>
         <li><a href={SRC.access}>How can I get access to post?</a>, Product Hunt Help Center (dated July 2025)</li>
         <li><a href={SRC.community}>Community Guidelines</a>, Product Hunt Help Center (dated April 2025)</li>

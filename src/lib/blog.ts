@@ -47,8 +47,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "We ran one repo through ChatGPT and launch kits, then counted every character against Product Hunt's limits. See what each wrote and what to edit.",
     published: "2026-11-10",
-    updated: "2026-11-10",
-    readingMinutes: 9,
+    updated: "2026-12-09",
+    readingMinutes: 10,
   },
   {
     slug: "show-hn-title-checkers-compared",
@@ -87,7 +87,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Product Hunt or Show HN for a developer tool? Their own rules side by side, what each asks of a launch, and our checkers run on one launch text.",
     published: "2026-11-09",
-    updated: "2026-11-20",
+    updated: "2026-12-09",
     readingMinutes: 6,
   },
   {
@@ -97,8 +97,8 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Looking for the best Product Hunt launch tools? We ran one open-source repo through 10 free tiers and checked the copy and images against Product Hunt specs.",
     published: "2026-10-27",
-    updated: "2026-10-27",
-    readingMinutes: 21,
+    updated: "2026-12-09",
+    readingMinutes: 22,
   },
   {
     slug: "og-image-size",
@@ -137,7 +137,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Launching on Product Hunt, from its own help center: how it works, whether to launch there, who can post, the rules on upvotes, and what follows launch day.",
     published: "2026-10-21",
-    updated: "2026-10-26",
+    updated: "2026-12-09",
     readingMinutes: 19,
   },
   {

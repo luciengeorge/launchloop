@@ -90,7 +90,8 @@ test("FAQ explains where the advice comes from, with sources, and the JSON-LD an
   const section = page.locator("#where-does-the-advice-come-from");
   await expect(section.getByRole("heading", { level: 2 })).toHaveText("Where does the advice come from?");
   for (const href of [
-    "https://help.producthunt.com/en/articles/17350772-launch-guide",
+    "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
+    "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
     "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
     "https://news.ycombinator.com/newsguidelines.html",
     "https://news.ycombinator.com/showhn.html",

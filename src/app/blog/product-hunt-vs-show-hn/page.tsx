@@ -15,7 +15,7 @@ export const metadata: Metadata = blogPageMetadata(postPage(p));
 const SRC = {
   showHn: "https://news.ycombinator.com/showhn.html",
   guidelines: "https://news.ycombinator.com/newsguidelines.html",
-  phLaunchGuide: "https://help.producthunt.com/en/articles/17350772-launch-guide",
+  phLaunchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   phPreparing: "https://www.producthunt.com/launch/preparing-for-launch",
   phHowItWorks: "https://www.producthunt.com/launch/how-product-hunt-works",
   phUpvotes: "https://help.producthunt.com/en/articles/484935-can-i-ask-my-community-friends-family-to-upvote-a-product",
@@ -179,7 +179,7 @@ export default function ProductHuntVsShowHnPage() {
       <ul>
         <li><a href={SRC.showHn}>Show HN guidelines</a></li>
         <li><a href={SRC.guidelines}>Hacker News guidelines</a></li>
-        <li><a href={SRC.phLaunchGuide}>Product Hunt Launch Guide</a></li>
+        <li><a href={SRC.phLaunchGuide}>Product Hunt Launch Guide</a> (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.phPreparing}>Preparing for launch</a></li>
         <li><a href={SRC.phHowItWorks}>How Product Hunt works</a></li>
         <li><a href={SRC.phUpvotes}>Can I ask my community/friends/family to upvote a product?</a></li>
