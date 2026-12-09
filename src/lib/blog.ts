@@ -48,7 +48,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "We ran one repo through ChatGPT and launch kits, then counted every character against Product Hunt's limits. See what each wrote and what to edit.",
     published: "2026-11-10",
     updated: "2026-12-09",
-    readingMinutes: 9,
+    readingMinutes: 10,
   },
   {
     slug: "show-hn-title-checkers-compared",
@@ -98,7 +98,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Looking for the best Product Hunt launch tools? We ran one open-source repo through 10 free tiers and checked the copy and images against Product Hunt specs.",
     published: "2026-10-27",
     updated: "2026-12-09",
-    readingMinutes: 21,
+    readingMinutes: 22,
   },
   {
     slug: "og-image-size",
