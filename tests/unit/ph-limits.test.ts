@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contentRubric, enforceContent } from "@/lib/copy";
+import type { KitContent } from "@/lib/schema";
 import { EXAMPLE_KIT } from "@/lib/example-kit";
 import { LIMITS } from "@/lib/limits";
 import { PH_FIELD_ROWS, PH_LIMITS } from "@/lib/ph-launch-kit";
@@ -25,7 +26,8 @@ describe("kit limits vs Product Hunt's own limits", () => {
 });
 
 describe("the 3-topic cap in copy.ts and the copy that states it", () => {
-  const withTopics = (topics: string[]) => ({ ...EXAMPLE_KIT.content, productHunt: { ...EXAMPLE_KIT.content.productHunt, topics } });
+  const base = EXAMPLE_KIT.content as KitContent;
+  const withTopics = (topics: string[]): KitContent => ({ ...base, productHunt: { ...base.productHunt, topics } });
   const five = ["Developer Tools", "Artificial Intelligence", "Productivity", "Design Tools", "Marketing"];
 
   it("copy.ts caps topics at 3", () => {
