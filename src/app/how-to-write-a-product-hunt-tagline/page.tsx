@@ -64,7 +64,7 @@ const EXAMPLES = [
 const FAQ: FaqItem[] = [
   {
     q: "How many characters can a Product Hunt tagline have?",
-    a: "60, including spaces. Product Hunt's Launch Guide and its launch preparation page both give 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
+    a: "60, including spaces. Product Hunt's Build your product page help article and its launch preparation page both give 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
   },
   {
     q: "What is the difference between a Product Hunt tagline and the description?",
