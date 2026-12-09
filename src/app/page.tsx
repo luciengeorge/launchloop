@@ -20,8 +20,8 @@ import { newsletterReward } from "@/lib/newsletter";
 import { isNewsletterCalendarOn, isNewsletterInlineOn } from "@/lib/newsletter-flag-server";
 import { PAGES } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
-import { siteGraph } from "@/lib/structured-data";
-import { FAQ, KIT_CONTENTS } from "@/lib/site";
+import { faqPage, siteGraph } from "@/lib/structured-data";
+import { HOME_FAQ, KIT_CONTENTS, kitPriceText } from "@/lib/site";
 import { OG_PREVIEW, TAGLINE_CHECKER } from "@/lib/tools";
 
 export const metadata: Metadata = pageMetadata(PAGES.home);
@@ -44,9 +44,12 @@ const RULES = [
 export default async function Home() {
   const url = siteUrl();
   const [promo, inlineNewsletter, calendarReward] = await Promise.all([isLaunchPromoOn(), isNewsletterInlineOn(), isNewsletterCalendarOn()]);
+  // The FAQPage node answers match the visible ones, which show the promo price while it is on.
+  const graph = siteGraph(url, promo);
+  const homeFaq = HOME_FAQ.map((item) => ({ q: kitPriceText(item.q, promo), a: kitPriceText(item.a, promo) }));
   return (
     <>
-      <JsonLd data={siteGraph(url, promo)} />
+      <JsonLd data={{ ...graph, "@graph": [...graph["@graph"], faqPage(`${url}/#faq`, homeFaq)] }} />
 
       <HomeHero id="start" className="relative scroll-mt-20 overflow-hidden border-b border-border/60">
         <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden="true" />
@@ -172,7 +175,7 @@ export default async function Home() {
           Questions
         </h2>
         <Accordion className="mt-6">
-          {FAQ.slice(0, 5).map((item) => (
+          {HOME_FAQ.map((item) => (
             <AccordionItem key={item.q} value={item.q}>
               <AccordionTrigger className="text-base">
                 {/* One inline run: as direct flex children, "for" and the price would lose the space between them. */}
@@ -189,6 +192,13 @@ export default async function Home() {
         <Link href="/faq" className="mt-6 inline-block text-sm font-medium underline underline-offset-4 hover:text-primary-text">
           Read all FAQs
         </Link>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Launching on Product Hunt?{" "}
+          <Link href="/product-hunt-launch-kit" className="font-medium underline underline-offset-4 hover:text-primary-text">
+            See which Product Hunt fields the kit fills
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">

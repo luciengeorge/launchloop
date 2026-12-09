@@ -95,6 +95,15 @@ export const PAGES = {
     updated: "2026-10-27",
     card: { eyebrow: "Privacy", headline: "What we collect and why" },
   }),
+  productHuntLaunchKit: core({
+    path: "/product-hunt-launch-kit",
+    title: "Product Hunt launch kit generator from your GitHub repo",
+    absoluteTitle: true,
+    description:
+      "Paste a GitHub repo or live URL and LaunchLoop drafts your Product Hunt name, tagline, description, topics and maker comment. See each field's limit.",
+    updated: "2026-12-09",
+    card: { eyebrow: "Product Hunt launch kit", headline: "Tagline, description and maker comment from your repo" },
+  }),
   freeDirectories: core({
     path: "/free-startup-directories",
     title: "Free startup directories to launch on, 2026",

@@ -116,3 +116,6 @@ export const FAQ = [
     a: "Ship Loop is a separate tool for after launch, coming soon. It isn't on sale: for now it's a free waitlist, with nothing to buy. Every time you ship a release, it drafts an X post, a LinkedIn post, a changelog blurb and an image in your colours, and emails them to you to approve or edit. It never posts for you. Join the waitlist, we'll email you when it launches.",
   },
 ] as const;
+
+/** The questions the home page shows (and marks up as FAQPage JSON-LD): the rest are on /faq. */
+export const HOME_FAQ = FAQ.slice(0, 5);
