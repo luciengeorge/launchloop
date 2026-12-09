@@ -148,7 +148,7 @@ export default async function TaglineCheckerPage() {
         <h2 id="after-the-tagline">After the tagline</h2>
         <p>The tagline is one field of the listing. The rest of the launch post needs the same care:</p>
         <ul>
-          <li><strong>Description: 260 characters maximum.</strong> The problem, what the product does about it, and one concrete detail only your product can claim.</li>
+          <li><strong>Description: Product Hunt allows up to 500 characters; we recommend 260 or under.</strong> Source: <a href="https://help.producthunt.com/en/articles/17834537-4-build-your-product-page">Build your product page</a>, Product Hunt Help Center, checked 9 December 2026. The problem, what the product does about it, and one concrete detail only your product can claim.</li>
           <li><strong>Maker comment:</strong> the first comment, posted as soon as you go live. Why you built it, what it does today, what&apos;s next, and a specific question you want answered.</li>
           <li><strong>Gallery: 1270×760 images.</strong> Lead with the result, not your login screen, plus a 240×240 thumbnail that reads at small sizes.</li>
         </ul>

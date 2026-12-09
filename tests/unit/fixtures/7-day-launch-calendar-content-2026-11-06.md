@@ -52,7 +52,7 @@ Write the listing now so launch day is replies, not drafting.
 
 - **Name:** product name only.
 - **Tagline: 60 characters max.** Say what it does and for whom. Test it with the [tagline checker](https://launchloop.dev/tools/product-hunt-tagline-checker). (Product Hunt launch checklist; How to write a Product Hunt tagline)
-- **Description: 260 characters max.** Problem, what you do about it, one concrete detail only you can claim. (Product Hunt launch checklist)
+- **Description: Product Hunt allows up to 500 characters, we recommend 260 or under.** Problem, what you do about it, one concrete detail only you can claim. (Product Hunt launch checklist)
 - **Topics:** up to three that match where your users browse.
 - **Thumbnail 240x240. Gallery images 1270x760.** Lead with the result, not the login screen. Three to five images. (Product Hunt launch checklist)
 - **Draft the maker comment.** Why you built it, what it does today, what is next, and one specific question you want answered. You post this as soon as you go live. (Product Hunt launch checklist)

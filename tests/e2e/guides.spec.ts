@@ -3,7 +3,7 @@ import { GUIDES } from "../../src/lib/guides";
 
 const NEW_GUIDES = [
   { path: "/show-hn-launch-checklist", h1: "The Show HN launch checklist", title: /^Show HN checklist: how to post on Show HN · LaunchLoop$/, updated: "2026-10-20" },
-  { path: "/how-to-write-a-product-hunt-tagline", h1: "How to write a Product Hunt tagline", title: /^How to write a Product Hunt tagline: examples · LaunchLoop$/, updated: "2026-10-18" },
+  { path: "/how-to-write-a-product-hunt-tagline", h1: "How to write a Product Hunt tagline", title: /^How to write a Product Hunt tagline: examples · LaunchLoop$/, updated: "2026-12-09" },
   { path: "/how-to-promote-on-reddit", h1: "How to promote your app on Reddit", title: /^How to promote on Reddit: self-promotion rules · LaunchLoop$/, updated: "2026-10-21" },
   { path: "/how-to-write-a-show-hn-post", h1: "How to write a Show HN post", title: /^How to write a Show HN post: title and text · LaunchLoop$/, updated: "2026-10-20" },
 ] as const;
@@ -98,7 +98,7 @@ test("Product Hunt checklist quotes and links Product Hunt's own pages on upvote
   expect(await rules.innerText()).not.toMatch(/[\u2013\u2014]/);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toMatch(/<loc>[^<]*\/product-hunt-launch-checklist<\/loc>\s*<lastmod>2026-10-20/);
+  expect(sitemap).toMatch(/<loc>[^<]*\/product-hunt-launch-checklist<\/loc>\s*<lastmod>2026-12-09/);
 });
 
 test("every guide's Article JSON-LD dates publication from published and modification from updated", async ({ page }) => {

@@ -133,7 +133,7 @@ export default function LaunchCalendarPage() {
         <Task id="day-3-tagline" title="Tagline: 60 characters max." from={["phChecklist", "tagline"]}>
           Say what it does and for whom. Test it with the <Link href={TAGLINE_CHECKER.path}>tagline checker</Link>.
         </Task>
-        <Task id="day-3-description" title="Description: 260 characters max." from={["phChecklist"]}>
+        <Task id="day-3-description" title="Description: Product Hunt allows up to 500 characters, we recommend 260 or under." from={["phChecklist"]}>
           Problem, what you do about it, one concrete detail only you can claim.
         </Task>
         <Task id="day-3-topics" title="Topics:">

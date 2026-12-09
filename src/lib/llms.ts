@@ -32,7 +32,7 @@ The kit is delivered on a results page, as a ZIP download and by email.
 
 ## Rules it follows
 
-- Enforces platform limits: Product Hunt tagline 60 characters, description 260, X posts 280 (weighted), LinkedIn 3,000.
+- Enforces platform limits: Product Hunt tagline 60 characters, X posts 280 (weighted), LinkedIn 3,000. Product Hunt allows a description of up to 500 characters; LaunchLoop recommends and writes 260 or under.
 - Never asks for upvotes or votes, in line with Product Hunt and Hacker News rules.
 - Only uses facts found in the repo or site; does not invent numbers or testimonials.
 - Drafts only: it never posts on the user's behalf.

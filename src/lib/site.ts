@@ -1,4 +1,5 @@
 import { LIMITS } from "./limits";
+import { PH_LIMITS } from "./ph-launch-kit";
 import { LAUNCH_PROMO, PRODUCTS } from "./products";
 
 /** Marks a Launch Kit price mention in shared copy. Render with <PricedText>, or kitPriceText() for plain text (JSON-LD, llms.txt, slugs). */
@@ -54,7 +55,7 @@ export const resolvedPreviewLimits = (): PreviewLimits => ({
 
 export const KIT_CONTENTS = [
   { title: "Landing page copy", body: "Hero headline, subheadline, CTA, 3 to 6 feature blocks, plus meta title and description sized for Google." },
-  { title: "Product Hunt post", body: "Name, tagline (60 chars), description (260 chars), topics and a maker comment that asks for feedback, never votes." },
+  { title: "Product Hunt post", body: "Name, tagline (60 chars), description (260 chars or under; Product Hunt allows 500), topics and a maker comment that asks for feedback, never votes." },
   { title: "X launch thread", body: "5 to 7 posts, each checked against X's 280-character weighting, with your link in the right place." },
   { title: "LinkedIn post", body: "A launch post with a strong first line and short paragraphs, well under LinkedIn's 3,000-character limit." },
   { title: "3 on-brand images", body: "1200×630 Open Graph, 1600×900 post image and a 1270×760 Product Hunt gallery shot, in your site's colours." },
@@ -93,11 +94,11 @@ export const FAQ = [
   },
   {
     q: "Which character limits do you enforce?",
-    a: "Product Hunt tagline 60 and description 260 characters, X posts 280 (weighted the way X counts them, with every link counted as 23) and LinkedIn 3,000. We also cap meta titles at 60 and meta descriptions at 155, but that's LaunchLoop's own choice, not a platform limit. Every limit is checked before you see the kit.",
+    a: "Product Hunt tagline 60 characters. For the description, Product Hunt allows up to 500 characters and we recommend 260 or under, so that is what LaunchLoop writes. X posts are capped at 280 (weighted the way X counts them, with every link counted as 23) and LinkedIn posts at 3,000. We also cap meta titles at 60 and meta descriptions at 155, but that's LaunchLoop's own choice, not a platform limit. Every limit is checked before you see the kit.",
   },
   {
     q: ADVICE_SOURCES_Q,
-    a: `Two places. The limits and rules come from the platforms' own published pages: Product Hunt's ${LIMITS.phTagline}-character tagline, ${LIMITS.phDescription}-character description and three topics, X's ${LIMITS.xPost} characters with every link counted as 23, LinkedIn's ${LIMITS.linkedin.toLocaleString("en-GB")} characters, and the Product Hunt and Hacker News rules against asking for upvotes. LaunchLoop puts them in its prompts and checks every draft against them before you see your kit. The copy itself is drafted by AI from your repo and live page, so treat it as a first draft: check the facts and rewrite it in your own words before you post.`,
+    a: `Two places. The limits and rules come from the platforms' own published pages: Product Hunt's ${LIMITS.phTagline}-character tagline, its description of up to ${PH_LIMITS.description} characters (we recommend ${LIMITS.phDescription} or under) and three topics, X's ${LIMITS.xPost} characters with every link counted as 23, LinkedIn's ${LIMITS.linkedin.toLocaleString("en-GB")} characters, and the Product Hunt and Hacker News rules against asking for upvotes. LaunchLoop puts them in its prompts and checks every draft against them before you see your kit. The copy itself is drafted by AI from your repo and live page, so treat it as a first draft: check the facts and rewrite it in your own words before you post.`,
   },
   {
     q: "How are the images made?",
