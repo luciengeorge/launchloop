@@ -21,6 +21,16 @@ export const PH_KIT_SOURCES = {
  */
 export const PH_LIMITS = { name: 40, tagline: 60, description: 500, launchTags: 3, firstComment: 5000, promoOffer: 25, promoCode: 15 } as const;
 
+/** Short link text for the Sources list, so no bare URL has to wrap on a phone. */
+export const PH_KIT_SOURCE_LABELS: Record<keyof typeof PH_KIT_SOURCES, string> = {
+  phBuildPage: "Product Hunt Help: Build your product page",
+  startkitzHome: "StartKitz home and pricing",
+  startkitzKit: "StartKitz Product Hunt launch kit page",
+  phLaunchKitHome: "PH LaunchKit home",
+  phLaunchKitTagline: "PH LaunchKit tagline generator",
+  postjetHome: "Postjet home and pricing",
+};
+
 export type FieldRow = {
   field: string;
   /** What Product Hunt's own page says. */
@@ -45,7 +55,7 @@ export const PH_FIELD_ROWS: readonly FieldRow[] = [
   {
     field: "Description",
     phRule: `Up to ${PH_LIMITS.description} characters.`,
-    kitOutput: `A description of ${LIMITS.phDescription} characters or fewer. LaunchLoop keeps to ${LIMITS.phDescription} on purpose, so it fits both figures Product Hunt's pages have given.`,
+    kitOutput: `A description of ${LIMITS.phDescription} characters or fewer. Earlier Product Hunt pages said ${LIMITS.phDescription}, so LaunchLoop keeps to ${LIMITS.phDescription} on purpose and fits both.`,
   },
   {
     field: "Launch tags",
@@ -134,7 +144,7 @@ export const PH_KIT_FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: `Why does LaunchLoop write descriptions of ${LIMITS.phDescription} characters or fewer?`,
-    a: `Product Hunt's pages have stated both ${LIMITS.phDescription} and ${PH_LIMITS.description} characters for the description. LaunchLoop keeps to ${LIMITS.phDescription}, so the draft fits either figure. You can add detail up to the limit Product Hunt shows in the form.`,
+    a: `Earlier Product Hunt pages said ${LIMITS.phDescription} characters, as our 27 October 2026 write-up "Product Hunt launch tools, tested on one repo" quotes, and its current help article says ${PH_LIMITS.description}. LaunchLoop keeps to ${LIMITS.phDescription}, so the draft fits either figure. You can add detail up to the limit Product Hunt shows in the form.`,
   },
   {
     q: "Can LaunchLoop make a Product Hunt kit from a live URL instead of a repo?",

@@ -36,7 +36,7 @@ export const PAGES = {
     absoluteTitle: true,
     description:
       "Paste a GitHub repo or live URL and LaunchLoop (Launch Loop) drafts landing page copy, Product Hunt post, X thread, LinkedIn post and images. Free preview.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     type: "website",
     image: { url: "/opengraph-image", alt: `${SITE.name}: ${SITE.tagline}` },
   },
@@ -60,7 +60,7 @@ export const PAGES = {
     path: "/faq",
     title: "FAQ: launch kits, character limits and refunds",
     description: "How LaunchLoop reads your repo, where its launch advice comes from, what you get in the Launch Kit, the limits it enforces, refunds and Ship Loop.",
-    updated: "2026-12-07",
+    updated: "2026-12-09",
     card: { eyebrow: "FAQ", headline: "Launch kits, character limits and refunds" },
   }),
   guides: core({

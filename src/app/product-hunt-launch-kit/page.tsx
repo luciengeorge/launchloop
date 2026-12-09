@@ -6,7 +6,7 @@ import { ScrollTable } from "@/components/scroll-table";
 import { BLOG_AUTHOR, longDate } from "@/lib/blog";
 import { siteUrl } from "@/lib/env";
 import { PAGES } from "@/lib/pages";
-import { LAUNCHLOOP_ROW, PH_COMPETITORS, PH_FIELD_ROWS, PH_KIT_CHECKED, PH_KIT_FAQ, PH_KIT_H1, PH_KIT_SOURCES } from "@/lib/ph-launch-kit";
+import { LAUNCHLOOP_ROW, PH_COMPETITORS, PH_FIELD_ROWS, PH_KIT_CHECKED, PH_KIT_FAQ, PH_KIT_H1, PH_KIT_SOURCE_LABELS, PH_KIT_SOURCES } from "@/lib/ph-launch-kit";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbs } from "@/lib/structured-data";
 
@@ -95,9 +95,10 @@ export default function ProductHuntLaunchKitPage() {
               </ScrollTable>
             </div>
             <p>
-              The description is the field where Product Hunt&apos;s pages have disagreed. When we checked on 27 October 2026, its Launch Guide and &ldquo;How to post a product&rdquo;
-              articles gave 260 characters, and on {checked} the help article above says 500. LaunchLoop keeps its description to 260 so it fits both. The{" "}
-              <Link href="/blog/chatgpt-vs-product-hunt-launch-kits" className={link}>write-up of that check</Link> has the quotes and dates.
+              Earlier Product Hunt pages said 260 characters for the description: our{" "}
+              <Link href="/blog/product-hunt-launch-tools" className={link}>27 October 2026 write-up</Link> quotes its Launch Guide (&ldquo;260 characters max&rdquo;) and
+              &ldquo;How to post a product&rdquo; (&ldquo;within 260 characters&rdquo;). On {checked} the help article above says 500. LaunchLoop keeps its description to 260 so it
+              fits both.
             </p>
           </section>
 
@@ -176,9 +177,9 @@ export default function ProductHuntLaunchKitPage() {
           <section aria-labelledby="sources">
             <h2 id="sources">Sources, all read on {checked}</h2>
             <ul className="mt-3 list-disc space-y-1 pl-5">
-              {Object.values(PH_KIT_SOURCES).map((href) => (
-                <li key={href}>
-                  <a href={href} className={link} rel="noopener">{href}</a>
+              {(Object.keys(PH_KIT_SOURCES) as (keyof typeof PH_KIT_SOURCES)[]).map((key) => (
+                <li key={key}>
+                  <a href={PH_KIT_SOURCES[key]} className={link} rel="noopener">{PH_KIT_SOURCE_LABELS[key]}</a>
                 </li>
               ))}
             </ul>
