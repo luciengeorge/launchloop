@@ -275,6 +275,35 @@ test("pricing ships product JSON-LD with GBP offers; Ship Loop has none (waitlis
   }
 });
 
+test("every BreadcrumbList on a sitemap page is named, and so is each ListItem, with a position and an absolute URL", async ({ page, request }) => {
+  const { paths } = await sitemapPaths(request);
+  const withCrumbs: string[] = [];
+  for (const path of paths) {
+    await page.goto(path);
+    const lists = (await jsonLdNodes(page)).filter((n) => n["@type"] === "BreadcrumbList") as unknown as {
+      "@id"?: string;
+      name?: string;
+      itemListElement: { "@type": string; position: number; name?: string; item?: unknown }[];
+    }[];
+    expect(lists.length, path).toBeLessThanOrEqual(1);
+    for (const list of lists) {
+      withCrumbs.push(path);
+      // Without a list name, Search Console's URL Inspection shows the Breadcrumbs item as "Unnamed item".
+      expect(typeof list.name === "string" && list.name.trim().length > 0, `${path} BreadcrumbList name`).toBe(true);
+      expect(list["@id"], `${path} BreadcrumbList @id`).toMatch(/#breadcrumb$/);
+      expect(list.itemListElement.length, path).toBeGreaterThanOrEqual(2);
+      list.itemListElement.forEach((item, i) => {
+        expect(item["@type"], path).toBe("ListItem");
+        expect(item.position, path).toBe(i + 1);
+        expect(typeof item.name === "string" && item.name.trim().length > 0, `${path} item ${i + 1} name`).toBe(true);
+        expect(typeof item.item === "string" && /^https?:\/\/[^/]+\//.test(item.item), `${path} item ${i + 1} url`).toBe(true);
+      });
+      expect(list.name, path).toBe(list.itemListElement.map((item) => item.name).join(" > "));
+    }
+  }
+  expect(withCrumbs).toEqual(expect.arrayContaining(["/product-hunt-launch-kit", "/faq", "/pricing", "/blog/how-to-launch-on-product-hunt"]));
+});
+
 test("site OG image renders", async ({ request }) => {
   const res = await request.get("/opengraph-image");
   expect(res.status()).toBe(200);

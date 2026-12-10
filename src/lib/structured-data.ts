@@ -74,10 +74,18 @@ export function siteGraph(base: string, promo: boolean) {
   };
 }
 
+/**
+ * A BreadcrumbList for a page, from Home down to `items`' last entry. Each ListItem has a position, a name and a plain
+ * absolute URL. The list itself also carries a `name` (the trail) and an `@id`: without them Search Console's URL
+ * Inspection lists the detected Breadcrumbs item as "Unnamed item".
+ */
 export function breadcrumbs(base: string, items: { name: string; path: string }[]) {
+  const trail = [{ name: "Home", path: "/" }, ...items];
   return {
     "@type": "BreadcrumbList",
-    itemListElement: [{ name: "Home", path: "/" }, ...items].map((item, i) => ({
+    "@id": `${base}${trail[trail.length - 1].path}#breadcrumb`,
+    name: trail.map((item) => item.name).join(" > "),
+    itemListElement: trail.map((item, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
