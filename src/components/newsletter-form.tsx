@@ -131,7 +131,7 @@ export function NewsletterForm({
           {returnTo ? <input type="hidden" name="next" value={returnTo} /> : null}
           {/* Bots fill every input; people never see, reach or hear this one. Not type=hidden or display:none, which bots skip. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="size-px" />
           </div>
           <label htmlFor={`${id}-email`} className={hideLabel ? "sr-only" : "text-sm font-medium"}>
             {label}
