@@ -28,6 +28,12 @@ const SOURCES = {
 
 type Source = keyof typeof SOURCES;
 
+/** Product Hunt's own pages, quoted inside a task. Its Launch Guide article returns 404, so it is cited as the archived copy. */
+const PH = {
+  buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
+  formerLaunchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
+} as const;
+
 /** One checkable task. The box is named by the task's bold title, not the whole sentence and its sources. */
 function Task({ id, title, from = [], children }: { id: string; title: React.ReactNode; from?: Source[]; children?: React.ReactNode }) {
   return (
@@ -146,7 +152,8 @@ export default function LaunchCalendarPage() {
           Why you built it, what it does today, what is next, and one specific question you want answered. You post this as soon as you go live.
         </Task>
         <Task id="day-3-no-upvotes" title="Do not plan to ask for upvotes." from={["phChecklist", "phLaunch"]}>
-          Product Hunt&apos;s Launch Guide: never ask outright for upvotes or run anything that requires them. Share the link and ask for feedback instead.
+          Product Hunt&apos;s <a href={PH.buildPage}>Build your product page</a> article: <q>Ask for feedback, never for upvotes.</q> Share the link and ask for
+          feedback instead.
         </Task>
       </Tasks>
 
@@ -223,7 +230,7 @@ export default function LaunchCalendarPage() {
           Product Hunt says there is no penalty for linking directly to your product. Ask for feedback, never for upvotes.
         </Task>
         <Task id="day-7-reply" title="Reply to comments for the rest of the day." from={["phLaunch"]}>
-          Product Hunt&apos;s Launch Guide: show up and be present; reply quickly and honestly.
+          Product Hunt&apos;s former Launch Guide (<a href={PH.formerLaunchGuide}>archived 20 October 2026</a>): show up and be present; reply quickly and honestly.
         </Task>
         <Task id="day-7-points" title="If points drop," from={["phLaunch"]}>
           in most cases Product Hunt&apos;s filters removed votes it judged non-genuine. Keep replying; do not chase votes.
