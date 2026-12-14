@@ -150,6 +150,29 @@ test("/7-day-launch-calendar is indexable, in the sitemap and on /guides, with a
   await expect(page.getByRole("main").getByRole("link", { name: "The 7-day launch calendar" })).toHaveAttribute("href", CALENDAR);
 });
 
+test("/7-day-launch-calendar quotes Product Hunt's current article on upvotes and labels the 404 Launch Guide as archived", async ({ page }) => {
+  await page.goto(CALENDAR);
+  const task = (id: string) => page.locator("li", { has: page.locator(`#${id}`) });
+
+  const upvotes = task("day-3-no-upvotes");
+  await expect(upvotes).toContainText("Product Hunt's Build your product page article:");
+  await expect(upvotes.locator("q")).toHaveText("Ask for feedback, never for upvotes.");
+  await expect(upvotes.getByRole("link", { name: "Build your product page" })).toHaveAttribute(
+    "href",
+    "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
+  );
+
+  const reply = task("day-7-reply");
+  await expect(reply).toContainText("Product Hunt's former Launch Guide (archived 20 October 2026): show up and be present; reply quickly and honestly.");
+  await expect(reply.getByRole("link", { name: "archived 20 October 2026" })).toHaveAttribute(
+    "href",
+    "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
+  );
+
+  // The help center's Launch Guide article returns 404: nothing may cite it as current.
+  expect(await page.locator("article").innerText()).not.toMatch(/(?<!former )Launch Guide/);
+});
+
 test("/newsletter and /newsletter/1 are indexable with share cards, and the issue is the locked text", async ({ page, request }) => {
   await page.goto("/newsletter");
   expect(await robots(page)).toBe("index, follow");

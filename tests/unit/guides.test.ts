@@ -52,13 +52,13 @@ describe("Show HN post guide", () => {
   it("is registered with the writing-focused title and keyword", () => {
     expect(g).toBeDefined();
     expect(g.title).toBe("How to write a Show HN post");
-    expect(`${g.metaTitle} · ${SITE.name}`).toBe("How to write a Show HN post: title and text · LaunchLoop");
-    expect(g.description).toMatch(/^How to write a Show HN post /);
+    expect(`${g.metaTitle} · ${SITE.name}`).toBe("Show HN post: title format, text and replies · LaunchLoop");
+    expect(g.description).toMatch(/^What a Show HN is and how to write one /);
   });
 
   it("gets an article page with its own share image and card", () => {
     const page = guidePage(g);
-    expect(page).toMatchObject({ path: "/how-to-write-a-show-hn-post", type: "article", updated: "2026-10-20" });
+    expect(page).toMatchObject({ path: "/how-to-write-a-show-hn-post", type: "article", updated: "2026-12-14" });
     expect(page.image.url).toBe("/og/how-to-write-a-show-hn-post");
     expect(cardPages()).toContainEqual({ slug: "how-to-write-a-show-hn-post", card: { eyebrow: "Guide", headline: "How to write a Show HN post" } });
   });
@@ -66,7 +66,7 @@ describe("Show HN post guide", () => {
   it("is in the sitemap and llms.txt, alongside the Show HN checklist", async () => {
     expect(indexablePages().filter((p) => p.path === guidePath(g))).toHaveLength(1);
     const entries = await sitemap();
-    expect(entries.find((e) => e.url.endsWith("/how-to-write-a-show-hn-post"))?.lastModified).toBe("2026-10-20");
+    expect(entries.find((e) => e.url.endsWith("/how-to-write-a-show-hn-post"))?.lastModified).toBe("2026-12-14");
     expect(entries.find((e) => e.url.endsWith("/show-hn-launch-checklist"))?.lastModified).toBe("2026-10-20");
     for (const promo of [true, false]) {
       const text = llmsText(BASE, false, promo);

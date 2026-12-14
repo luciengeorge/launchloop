@@ -15,7 +15,6 @@ const SRC = {
   launchGuide: "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
   howToPost: "https://help.producthunt.com/en/articles/479557-how-to-post-a-product",
   buildPage: "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
-  preparing: "https://www.producthunt.com/launch/preparing-for-launch",
 } as const;
 
 const FORMULAS = [
@@ -64,7 +63,7 @@ const EXAMPLES = [
 const FAQ: FaqItem[] = [
   {
     q: "How many characters can a Product Hunt tagline have?",
-    a: "60, including spaces. Product Hunt's Build your product page help article and its launch preparation page both give 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
+    a: "60, including spaces. Product Hunt's Build your product page help article gives 60 characters as the maximum. You don't have to use all of them: a short line people read in one glance is usually stronger.",
   },
   {
     q: "What is the difference between a Product Hunt tagline and the description?",
@@ -89,7 +88,8 @@ export default function ProductHuntTaglineGuidePage() {
     <GuideLayout guide={g}>
       <p>
         Your Product Hunt tagline is one line of up to 60 characters, and it does more work than anything else on the listing. Product Hunt&apos;s own{" "}
-        <a href={SRC.preparing}>launch preparation page</a> calls it &ldquo;typically the main element that drives someone to click on a product from the homepage&rdquo;. This
+        <a href={SRC.buildPage}>Build your product page</a> article says it{" "}
+        &ldquo;is what people read on the leaderboard before deciding to click, so make it clear before you make it clever&rdquo;. This
         guide is about writing one: a process, six formulas, examples, the mistakes to avoid, and how the tagline fits with the rest of your launch. Already have a tagline?
         Paste it into the free <Link href={TAGLINE_CHECKER.path}>Product Hunt tagline checker</Link> for a live count and a checklist.
       </p>
@@ -97,8 +97,8 @@ export default function ProductHuntTaglineGuidePage() {
       <h2 id="what-product-hunt-asks-for">What Product Hunt asks for</h2>
       <ul>
         <li>
-          <strong>60 characters at most.</strong> Both Product Hunt&apos;s <a href={SRC.buildPage}>Build your product page</a> article and the <a href={SRC.preparing}>launch preparation page</a> give the same
-          limit.
+          <strong>60 characters at most.</strong> Product Hunt&apos;s <a href={SRC.buildPage}>Build your product page</a> article gives that limit: <q>Tagline (up to 60
+          characters)</q>.
         </li>
         <li>
           <strong>A very short description, with no gimmicks or over-the-top language.</strong> Product Hunt&apos;s good example is &ldquo;Send your friends a voicemail meow
@@ -243,8 +243,7 @@ export default function ProductHuntTaglineGuidePage() {
       <ul>
         <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center</li>
-        <li><a href={SRC.preparing}>Preparing for launch</a>, Product Hunt</li>
-        <li><a href={SRC.buildPage}>4. Build your product page</a>, Product Hunt Help Center (description limit, checked 9 December 2026)</li>
+        <li><a href={SRC.buildPage}>4. Build your product page</a>, Product Hunt Help Center (tagline and description limits, dated 1 November 2026, re-read 14 December 2026)</li>
       </ul>
     </GuideLayout>
   );

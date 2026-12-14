@@ -275,10 +275,16 @@ test("pricing ships product JSON-LD with GBP offers; Ship Loop has none (waitlis
   }
 });
 
-test("every BreadcrumbList on a sitemap page is named, and so is each ListItem, with a position and an absolute URL", async ({ page, request }) => {
+/**
+ * Breadcrumb pages the sitemap can leave out. In the default e2e build the newsletter-calendar flag is off, so these are
+ * noindex and unlisted; with the flag on (Preview, production) they are indexable and listed. Checked either way.
+ */
+const UNLISTED_CRUMB_PAGES = ["/newsletter", "/newsletter/1"];
+
+test("every BreadcrumbList (sitemap pages, /newsletter and /newsletter/1) is named, its @id is the page's canonical + #breadcrumb, and so is each ListItem, with a position and an absolute URL", async ({ page, request, baseURL }) => {
   const { paths } = await sitemapPaths(request);
   const withCrumbs: string[] = [];
-  for (const path of paths) {
+  for (const path of [...new Set([...paths, ...UNLISTED_CRUMB_PAGES])]) {
     await page.goto(path);
     const lists = (await jsonLdNodes(page)).filter((n) => n["@type"] === "BreadcrumbList") as unknown as {
       "@id"?: string;
@@ -290,7 +296,19 @@ test("every BreadcrumbList on a sitemap page is named, and so is each ListItem, 
       withCrumbs.push(path);
       // Without a list name, Search Console's URL Inspection shows the Breadcrumbs item as "Unnamed item".
       expect(typeof list.name === "string" && list.name.trim().length > 0, `${path} BreadcrumbList name`).toBe(true);
-      expect(list["@id"], `${path} BreadcrumbList @id`).toMatch(/#breadcrumb$/);
+      // The @id is the page's own absolute URL + "#breadcrumb". When the page has a canonical it must be that URL; a page
+      // without one has to be noindex (as the flagged pages can be), and then the URL is built from baseURL and the path.
+      const self = new URL(path, baseURL).href;
+      const canonicalTag = page.locator('link[rel="canonical"]');
+      const canonical = (await canonicalTag.count()) ? await canonicalTag.first().getAttribute("href") : null;
+      if (canonical === null) {
+        const robotsTag = page.locator('meta[name="robots"]');
+        const robots = (await robotsTag.count()) ? await robotsTag.first().getAttribute("content") : null;
+        expect(robots ?? "", `${path} has no canonical, so it must be noindex`).toMatch(/noindex/);
+      } else {
+        expect(canonical, `${path} canonical`).toBe(self);
+      }
+      expect(list["@id"], `${path} BreadcrumbList @id`).toBe(`${canonical ?? self}#breadcrumb`);
       expect(list.itemListElement.length, path).toBeGreaterThanOrEqual(2);
       list.itemListElement.forEach((item, i) => {
         expect(item["@type"], path).toBe("ListItem");
@@ -301,7 +319,7 @@ test("every BreadcrumbList on a sitemap page is named, and so is each ListItem, 
       expect(list.name, path).toBe(list.itemListElement.map((item) => item.name).join(" > "));
     }
   }
-  expect(withCrumbs).toEqual(expect.arrayContaining(["/product-hunt-launch-kit", "/faq", "/pricing", "/blog/how-to-launch-on-product-hunt"]));
+  expect(withCrumbs).toEqual(expect.arrayContaining(["/product-hunt-launch-kit", "/faq", "/pricing", "/blog/how-to-launch-on-product-hunt", ...UNLISTED_CRUMB_PAGES]));
 });
 
 test("site OG image renders", async ({ request }) => {

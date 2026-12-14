@@ -23,6 +23,11 @@ const { TOOLS } = await import("@/lib/tools");
 
 const CONTENT = readFileSync(path.join(import.meta.dirname, "fixtures/7-day-launch-calendar-content-2026-11-06.md"), "utf8");
 const DASHES = /[\u2012-\u2015]/;
+/** The only external links: the current Product Hunt article and the archived copy of its former Launch Guide (the live article returns 404). */
+const PH_QUOTED = [
+  "https://help.producthunt.com/en/articles/17834537-4-build-your-product-page",
+  "https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide",
+];
 const REWARD_PATHS = ["/7-day-launch-calendar", "/newsletter", "/newsletter/1"];
 const paths = async () => (await sitemap()).map((e) => new URL(e.url).pathname);
 
@@ -56,7 +61,7 @@ describe("newsletter-calendar-reward on", () => {
     flag.on = true;
     const entries = await sitemap();
     for (const p of REWARD_PATHS) expect(entries.filter((e) => new URL(e.url).pathname === p), p).toHaveLength(1);
-    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-12-09");
+    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-12-14");
     expect(entries.find((e) => e.url.endsWith("/newsletter/1"))?.lastModified).toBe("2026-10-27");
     expect(entries).toHaveLength(indexablePages().length + 3);
   });
@@ -132,8 +137,8 @@ describe("the calendar guide", () => {
     }
   });
 
-  it("cites a LaunchLoop page that exists for every task that names one, and links nowhere else", () => {
-    const known = new Set([...GUIDES.map(guidePath), ...BLOG_POSTS.map(postPath), ...TOOLS.map((t) => t.path), PAGES.freeDirectories.path]);
+  it("cites a LaunchLoop page that exists for every task that names one, and links nowhere else but the two Product Hunt sources it quotes", () => {
+    const known = new Set([...GUIDES.map(guidePath), ...BLOG_POSTS.map(postPath), ...TOOLS.map((t) => t.path), PAGES.freeDirectories.path, ...PH_QUOTED]);
     const hrefs = root.querySelectorAll("a").map((a) => a.getAttribute("href")!);
     expect(hrefs.length).toBeGreaterThan(30);
     for (const href of hrefs) expect(known.has(href), href).toBe(true);

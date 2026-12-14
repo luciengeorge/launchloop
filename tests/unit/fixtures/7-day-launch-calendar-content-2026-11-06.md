@@ -56,7 +56,7 @@ Write the listing now so launch day is replies, not drafting.
 - **Topics:** up to three that match where your users browse.
 - **Thumbnail 240x240. Gallery images 1270x760.** Lead with the result, not the login screen. Three to five images. (Product Hunt launch checklist)
 - **Draft the maker comment.** Why you built it, what it does today, what is next, and one specific question you want answered. You post this as soon as you go live. (Product Hunt launch checklist)
-- **Do not plan to ask for upvotes.** Product Hunt's Launch Guide: never ask outright for upvotes or run anything that requires them. Share the link and ask for feedback instead. (Product Hunt launch checklist; How to launch on Product Hunt)
+- **Do not plan to ask for upvotes.** Product Hunt's [Build your product page](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) article: "Ask for feedback, never for upvotes." Share the link and ask for feedback instead. (Product Hunt launch checklist; How to launch on Product Hunt)
 
 ## Day 4: BetaList and one free directory
 
@@ -86,7 +86,7 @@ Write the listing now so launch day is replies, not drafting.
 - **Confirm the Product Hunt listing is live** just after 12:01 AM Pacific and post your maker comment. (Product Hunt launch checklist)
 - **Post the X thread and LinkedIn post** with the Product Hunt link. (Product Hunt launch checklist)
 - **Share the direct link.** Product Hunt says there is no penalty for linking directly to your product. Ask for feedback, never for upvotes. (Product Hunt launch checklist)
-- **Reply to comments for the rest of the day.** Product Hunt's Launch Guide: show up and be present; reply quickly and honestly. (How to launch on Product Hunt)
+- **Reply to comments for the rest of the day.** Product Hunt's former Launch Guide ([archived 20 October 2026](https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide)): show up and be present; reply quickly and honestly. (How to launch on Product Hunt)
 - **If points drop,** in most cases Product Hunt's filters removed votes it judged non-genuine. Keep replying; do not chase votes. (How to launch on Product Hunt)
 - **Indie Hackers forum post** can go out today or in the next day or two, as a lessons post, not a "we launched, upvote us" post. (How to launch on Indie Hackers)
 
