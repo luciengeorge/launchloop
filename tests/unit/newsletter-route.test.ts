@@ -8,8 +8,15 @@ vi.mock("@/lib/observability", () => ({ captureException: vi.fn(), captureExcept
 // Outside a request scope next/server's after() throws; run the callback straight away instead.
 vi.mock("next/server", async (actual) => ({ ...(await actual<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
 vi.mock("@/lib/analytics-server", async (actual) => ({ ...(await actual<typeof import("@/lib/analytics-server")>()), captureServerEvent: vi.fn(async () => {}) }));
+// A pass-through spy, so a test can tell whether the route tried to add a contact (the call that reaches Resend).
+vi.mock("@/lib/audience", async (actual) => {
+  const real = await actual<typeof import("@/lib/audience")>();
+  return { ...real, addContact: vi.fn(real.addContact) };
+});
 
 const { captureServerEvent } = await import("@/lib/analytics-server");
+const { addContact } = await import("@/lib/audience");
+const { sendEmail, newsletterWelcomeEmail } = await import("@/lib/email");
 const { POST } = await import("@/app/api/newsletter/route");
 
 const PAGE_ID = "0a4e365a-c22b-4d4f-9a39-0d1b2c3d4e5f";
@@ -136,5 +143,121 @@ describe("POST /api/newsletter records newsletter_subscribed on the server", () 
     (kv.store as MemoryStore).failing = true;
     expect((await postJson({ email: "down@launchloop.dev", placement: "blog", analyticsId: PAGE_ID })).status).toBe(500);
     expect(captured()).toEqual([]);
+  });
+});
+
+/**
+ * Slice 1-honeypot (launchloop-newsletter-signup-forensics). Bots post the no-JS form with every input filled, so a
+ * non-empty `website` field marks a bot: it gets exactly the response a new human signup gets, and nothing happens.
+ * Expected values come from today's success responses (303 to newsletterReturnPath, or { ok: true, welcome: "sent" }).
+ */
+describe("POST /api/newsletter honeypot: a filled website field", () => {
+  const BOT_URL = "https://cheap-seo.example/";
+
+  /** Nothing about this address reached the contact list, the welcome claim, the email or analytics. */
+  async function expectNoSideEffects(email: string) {
+    expect(vi.mocked(addContact)).not.toHaveBeenCalled();
+    expect(vi.mocked(newsletterWelcomeEmail)).not.toHaveBeenCalled();
+    expect(vi.mocked(sendEmail)).not.toHaveBeenCalled();
+    expect(captured().filter((c) => c.event === "newsletter_subscribed")).toEqual([]);
+    const keys = (kv.store as MemoryStore).keys();
+    expect(keys.filter((k) => k.includes(email))).toEqual([]);
+  }
+
+  async function snapshot(res: Response) {
+    return { status: res.status, location: res.headers.get("location"), type: res.headers.get("content-type"), body: await res.text() };
+  }
+
+  it("a form post gets the same 303 a new human signup gets, to the same place", async () => {
+    const res = await postForm({ email: "victim@launchloop.dev", placement: "home_inline", next: "/", website: BOT_URL });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    await expectNoSideEffects("victim@launchloop.dev");
+  });
+
+  it("a form post without next or placement goes where a footer signup goes", async () => {
+    const res = await postForm({ email: "victim2@launchloop.dev", website: BOT_URL });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/?subscribed=1");
+    await expectNoSideEffects("victim2@launchloop.dev");
+  });
+
+  it("a multipart form post is caught too", async () => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries({ email: "victim3@launchloop.dev", placement: "blog_inline", next: "/blog/og-image-size", website: BOT_URL })) body.set(k, v);
+    const res = await POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: headers(), body }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/blog/og-image-size?subscribed=1&from=blog_inline#newsletter");
+    await expectNoSideEffects("victim3@launchloop.dev");
+  });
+
+  it("a JS post gets the same JSON success a new human signup gets", async () => {
+    const res = await postJson({ email: "victim4@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, isWebdriver: false, website: BOT_URL });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+    await expectNoSideEffects("victim4@launchloop.dev");
+  });
+
+  it("the bot's response can't be told apart from a human's: status, Location, content type and body, on both paths", async () => {
+    const form = { placement: "blog_inline", next: "/blog/how-to-launch-on-product-hunt" };
+    const human = await snapshot(await postForm({ ...form, email: "human-form@launchloop.dev", website: "" }));
+    const bot = await snapshot(await postForm({ ...form, email: "bot-form@launchloop.dev", website: BOT_URL }));
+    expect(bot).toEqual(human);
+
+    const humanJs = await snapshot(await postJson({ email: "human-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID, website: "" }));
+    const botJs = await snapshot(await postJson({ email: "bot-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID, website: BOT_URL }));
+    expect(botJs).toEqual(humanJs);
+  });
+
+  it("a bot posting a victim's address doesn't use up that address's welcome: the real person still gets one later", async () => {
+    await postForm({ email: "Hotel-Victim@LaunchLoop.dev", placement: "home_inline", next: "/", website: BOT_URL });
+    await expectNoSideEffects("hotel-victim@launchloop.dev");
+
+    const res = await postJson({ email: "hotel-victim@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, website: "" });
+    expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+    expect(vi.mocked(newsletterWelcomeEmail).mock.calls).toEqual([[{ to: "hotel-victim@launchloop.dev" }]]);
+    expect(vi.mocked(sendEmail)).toHaveBeenCalledOnce();
+  });
+});
+
+describe("POST /api/newsletter honeypot: an empty or missing website field changes nothing", () => {
+  async function expectSignedUp(email: string, submitted: "form" | "js") {
+    expect(vi.mocked(addContact)).toHaveBeenCalledWith(email, "newsletter", { placement: "home_inline" });
+    expect(await (kv.store as MemoryStore).get(`contact:newsletter:${email}`)).toMatchObject({ email, placement: "home_inline" });
+    expect(vi.mocked(newsletterWelcomeEmail).mock.calls).toEqual([[{ to: email }]]);
+    expect(vi.mocked(sendEmail)).toHaveBeenCalledOnce();
+    expect(captured()).toEqual([expect.objectContaining({ event: "newsletter_subscribed", properties: expect.objectContaining({ placement: "home_inline", welcome: "sent", submitted }) })]);
+  }
+
+  it.each([
+    ["present but empty", { website: "" }],
+    ["absent", {}],
+    ["whitespace only (treated as empty)", { website: "   " }],
+  ] as const)("form post with the field %s: contact, welcome email and event, as today", async (_, extra) => {
+    const res = await postForm({ email: "nojs-human@launchloop.dev", placement: "home_inline", next: "/", ...extra });
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    await expectSignedUp("nojs-human@launchloop.dev", "form");
+  });
+
+  it("the raw urlencoded body the no-JS form sends (website= with no value) still subscribes", async () => {
+    const res = await POST(
+      new Request("http://localhost/api/newsletter", {
+        method: "POST",
+        headers: { ...headers(), "Content-Type": "application/x-www-form-urlencoded" },
+        body: "placement=home_inline&next=%2F&website=&email=raw-form%40launchloop.dev",
+      }),
+    );
+    expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    await expectSignedUp("raw-form@launchloop.dev", "form");
+  });
+
+  it.each([
+    ["empty", { website: "" }],
+    ["absent", {}],
+  ] as const)("JS post with the field %s: contact, welcome email and event, as today", async (_, extra) => {
+    const res = await postJson({ email: "js-human@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, isWebdriver: false, ...extra });
+    expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+    await expectSignedUp("js-human@launchloop.dev", "js");
   });
 });

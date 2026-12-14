@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { blogPosts, postPath } from "../../src/lib/blog";
 import { contrast, expectNewsletterSurvivesNetworkFailure, makeSampleKit, recordLayoutShift, uniqueEmail } from "./helpers";
 
@@ -287,3 +287,119 @@ for (const { placement, path, testId } of [
     await expectNewsletterSurvivesNetworkFailure(page, page.getByTestId(testId), { label: COPY.label, button: COPY.button });
   });
 }
+
+/**
+ * Slice 1-honeypot (launchloop-newsletter-signup-forensics): every newsletter form carries an off-screen text field
+ * named website that people never see, reach or hear, so only a script that fills every input fills it. Tagged ?qa=1.
+ */
+const HONEYPOT = 'input[name="website"]';
+
+/** Hidden from sight without display:none or type=hidden: off-screen, clipped to nothing, transparent or invisible. */
+async function expectVisuallyHidden(field: Locator) {
+  const why = await field.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) return "off-screen";
+    if (r.width * r.height <= 1) return "no area";
+    for (let n: Element | null = el; n; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.visibility === "hidden" || cs.opacity === "0") return "invisible";
+      if (/rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)/.test(cs.clip) || /inset\(50%\)/.test(cs.clipPath)) return "clipped";
+    }
+    return null;
+  });
+  expect(why, "the honeypot must not be visible on screen").not.toBeNull();
+}
+
+for (const [placement, path, scope] of [
+  ["home_inline", "/", (page: Page) => page.getByTestId("inline-newsletter-home")],
+  ["blog_inline", "/blog/how-to-launch-on-indie-hackers", (page: Page) => page.getByTestId("inline-newsletter-post")],
+  ["footer", "/pricing", (page: Page) => footer(page)],
+] as const) {
+  test(`honeypot ${placement}: the website field is in the form but unseen, untabbable, unannounced and never autofilled`, async ({ page }) => {
+    await page.goto(`${path}?qa=1`);
+    await hydrated(page);
+    const form = scope(page).getByRole("form");
+    const field = form.locator(HONEYPOT);
+    await expect(field).toHaveCount(1);
+    await expect(field).not.toHaveAttribute("type", "hidden");
+    await expect(field).toHaveValue("");
+    await expect(field).toHaveAttribute("tabindex", "-1");
+    await expect(field).toHaveAttribute("autocomplete", "off");
+    await form.scrollIntoViewIfNeeded();
+    await expectVisuallyHidden(field);
+    // Assistive tech: inside an aria-hidden wrapper, and the form still exposes exactly one text field, the email.
+    expect(await field.evaluate((el) => el.closest('[aria-hidden="true"]') !== null)).toBe(true);
+    await expect(form.getByRole("textbox")).toHaveCount(1);
+    await expect(form.getByRole("textbox")).toHaveAttribute("name", "email");
+
+    // Keyboard: from the email field, Tab goes straight to the button and Shift+Tab leaves the form without stopping on it.
+    const email = form.locator('input[name="email"]');
+    await email.focus();
+    await page.keyboard.press("Tab");
+    await expect(form.getByRole("button")).toBeFocused();
+    await email.focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(field).not.toBeFocused();
+    const seen: string[] = [];
+    await email.focus();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Shift+Tab");
+      seen.push(await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name ?? ""));
+    }
+    expect(seen).not.toContain("website");
+  });
+
+  test(`honeypot ${placement}: the field is in the server HTML, so the no-JS form posts it`, async ({ request }) => {
+    const html = await (await request.get(`${path}?qa=1`)).text();
+    const form = html.match(new RegExp(`<form[^>]*data-placement="${placement}"[\\s\\S]*?</form>`))?.[0] ?? "";
+    expect(form, "the placement's form is in the HTML").not.toBe("");
+    expect(form).toMatch(/<input[^>]*name="website"/);
+  });
+}
+
+test("honeypot: a real JS signup sends website empty and still subscribes", async ({ page }) => {
+  await page.goto("/?qa=1");
+  const block = page.getByTestId("inline-newsletter-home");
+  await hydrated(page);
+  const request = page.waitForRequest((r) => r.url().endsWith("/api/newsletter") && r.method() === "POST");
+  await block.getByLabel(COPY.label).fill(uniqueEmail("honeypot-js"));
+  await block.getByRole("button", { name: COPY.button }).click();
+  const body = (await request).postDataJSON() as Record<string, unknown>;
+  expect(body).toHaveProperty("website", "");
+  await expect(block.getByRole("status")).toHaveAttribute("data-welcome", "sent");
+  await expect(block.getByRole("status")).toContainText("You're subscribed");
+});
+
+test("honeypot: a filled website field gets the same redirect a person gets, so a bot can't tell", async ({ request }) => {
+  const post = (email: string, website: string) =>
+    request.post("/api/newsletter", { form: { placement: "home_inline", next: "/", email, website }, maxRedirects: 0, headers: { referer: "http://127.0.0.1/?qa=1" } });
+  const human = await post(uniqueEmail("honeypot-human"), "");
+  const bot = await post(uniqueEmail("honeypot-bot"), "https://cheap-seo.example/");
+  expect(human.status()).toBe(303);
+  expect(human.headers().location).toBe("/?subscribed=1&from=home_inline#newsletter");
+  expect(bot.status()).toBe(human.status());
+  expect(bot.headers().location).toBe(human.headers().location);
+});
+
+test.describe("honeypot without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const [placement, path, testId] of [
+    ["home_inline", "/", "inline-newsletter-home"],
+    ["blog_inline", "/blog/product-hunt-alternatives", "inline-newsletter-post"],
+  ] as const) {
+    test(`${placement}: a person's no-JS signup posts website empty and lands on the success redirect`, async ({ page }) => {
+      await page.goto(`${path}?qa=1`);
+      const block = page.getByTestId(testId);
+      await expect(block.locator(HONEYPOT)).toHaveCount(1);
+      await expectVisuallyHidden(block.locator(HONEYPOT));
+      await block.getByLabel(COPY.label).fill(uniqueEmail(`honeypot-nojs-${placement}`));
+      const request = page.waitForRequest((r) => r.url().endsWith("/api/newsletter") && r.method() === "POST");
+      await block.getByRole("button", { name: COPY.button }).click();
+      const sent = new URLSearchParams((await request).postData() ?? "");
+      expect(sent.has("website")).toBe(true);
+      expect(sent.get("website")).toBe("");
+      await page.waitForURL((u) => u.pathname === path && u.searchParams.get("subscribed") === "1" && u.searchParams.get("from") === placement && u.hash === "#newsletter");
+    });
+  }
+});
