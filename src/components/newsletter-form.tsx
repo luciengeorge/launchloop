@@ -86,7 +86,8 @@ export function NewsletterForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
     // The server's own rule, so an address it would turn down (a@b) never costs a round trip. The server still checks.
     if (!isEmail(email)) {
       setError(NEWSLETTER_ERRORS.invalid);
@@ -102,6 +103,7 @@ export function NewsletterForm({
         placement,
         analyticsId: pageAnalyticsId(),
         isWebdriver: navigator.webdriver === true,
+        website: String(form.get("website") ?? ""),
         ...(isTestVisit() ? { isTest: true } : {}),
       });
       setWelcome(parseWelcome(res.welcome));
@@ -127,6 +129,10 @@ export function NewsletterForm({
         >
           <input type="hidden" name="placement" value={placement} />
           {returnTo ? <input type="hidden" name="next" value={returnTo} /> : null}
+          {/* Bots fill every input; people never see, reach or hear this one. Not type=hidden or display:none, which bots skip. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="size-px" />
+          </div>
           <label htmlFor={`${id}-email`} className={hideLabel ? "sr-only" : "text-sm font-medium"}>
             {label}
           </label>

@@ -38,6 +38,8 @@ export async function POST(req: Request) {
     if (!isEmail(data.email)) return respond({ ok: false, error: "invalid" });
     const email = normaliseEmail(data.email);
     if (isUndeliverableEmail(email)) return respond({ ok: false, error: "reserved" });
+    // The form's off-screen honeypot: only a bot fills it, and it gets a new signup's response so it can't tell.
+    if (String(data.website ?? "").trim()) return respond({ ok: true, welcome: "sent" });
 
     await addContact(email, "newsletter", { placement });
     const welcome = await claimWelcome(email, placement);
