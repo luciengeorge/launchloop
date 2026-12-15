@@ -100,7 +100,10 @@ describe("the issue registry", () => {
     const full = `${page.title} · ${SITE.name}`;
     expect(full.length).toBeGreaterThanOrEqual(50);
     expect(full.length).toBeLessThanOrEqual(59);
-    expect(page).toMatchObject({ path: "/newsletter/1", description: newsletterIssue(1).preview, type: "article", image: { url: "/og/newsletter-1" } });
+    // The preview text (the lede and the email preheader) is too short for a meta description, so the page uses metaDescription.
+    expect(page).toMatchObject({ path: "/newsletter/1", description: newsletterIssue(1).metaDescription, type: "article", image: { url: "/og/newsletter-1" } });
+    expect(page.description.length).toBeGreaterThanOrEqual(138);
+    expect(page.description.length).toBeLessThanOrEqual(158);
   });
 
   it("every issue has a numbered path under /newsletter and the index is sized for the suffix", () => {

@@ -189,7 +189,7 @@ test("/newsletter and /newsletter/1 are indexable with share cards, and the issu
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Before you submit to BetaList: 5 checks · LaunchLoop");
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
     "content",
-    "What BetaList's own pages say about getting listed, what makers got from it, and the image size for your share card.",
+    "Sample issue: five checks before you submit to BetaList, from paying and using your own domain to one plain sentence, plus a 1200x630 share card.",
   );
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");

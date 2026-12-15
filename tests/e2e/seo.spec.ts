@@ -2,6 +2,7 @@ import { type APIRequestContext, expect, type Page, test } from "@playwright/tes
 import { INDEXNOW_KEY } from "../../src/lib/indexnow";
 import { PRODUCTS } from "../../src/lib/products";
 import { STATIC_OG_HEADERS } from "../../src/lib/seo";
+import { expectedBreadcrumbId } from "./breadcrumb-id";
 
 test("home has title, description and Open Graph tags", async ({ page }) => {
   await page.goto("/");
@@ -296,19 +297,12 @@ test("every BreadcrumbList (sitemap pages, /newsletter and /newsletter/1) is nam
       withCrumbs.push(path);
       // Without a list name, Search Console's URL Inspection shows the Breadcrumbs item as "Unnamed item".
       expect(typeof list.name === "string" && list.name.trim().length > 0, `${path} BreadcrumbList name`).toBe(true);
-      // The @id is the page's own absolute URL + "#breadcrumb". When the page has a canonical it must be that URL; a page
-      // without one has to be noindex (as the flagged pages can be), and then the URL is built from baseURL and the path.
-      const self = new URL(path, baseURL).href;
+      // The @id is the page's own absolute URL + "#breadcrumb"; expectedBreadcrumbId (unit-tested branch by branch) has the rule.
       const canonicalTag = page.locator('link[rel="canonical"]');
       const canonical = (await canonicalTag.count()) ? await canonicalTag.first().getAttribute("href") : null;
-      if (canonical === null) {
-        const robotsTag = page.locator('meta[name="robots"]');
-        const robots = (await robotsTag.count()) ? await robotsTag.first().getAttribute("content") : null;
-        expect(robots ?? "", `${path} has no canonical, so it must be noindex`).toMatch(/noindex/);
-      } else {
-        expect(canonical, `${path} canonical`).toBe(self);
-      }
-      expect(list["@id"], `${path} BreadcrumbList @id`).toBe(`${canonical ?? self}#breadcrumb`);
+      const robotsTag = page.locator('meta[name="robots"]');
+      const robots = (await robotsTag.count()) ? await robotsTag.first().getAttribute("content") : null;
+      expect(list["@id"], `${path} BreadcrumbList @id`).toBe(expectedBreadcrumbId({ path, baseURL: baseURL!, canonical, robots }));
       expect(list.itemListElement.length, path).toBeGreaterThanOrEqual(2);
       list.itemListElement.forEach((item, i) => {
         expect(item["@type"], path).toBe("ListItem");
@@ -320,6 +314,26 @@ test("every BreadcrumbList (sitemap pages, /newsletter and /newsletter/1) is nam
     }
   }
   expect(withCrumbs).toEqual(expect.arrayContaining(["/product-hunt-launch-kit", "/faq", "/pricing", "/blog/how-to-launch-on-product-hunt", ...UNLISTED_CRUMB_PAGES]));
+});
+
+/** Pages that quote Product Hunt's help-center Launch Guide, whose live article returns 404: they may only call it the former one. */
+const FORMER_LAUNCH_GUIDE_PAGES = ["/how-to-write-a-product-hunt-tagline", "/blog/product-hunt-launch-tools", "/blog/how-to-launch-on-product-hunt"];
+const BARE_LAUNCH_GUIDE = /(?<![Ff]ormer )Launch Guide/;
+
+test("pages quoting the 404 Launch Guide call it the former Launch Guide everywhere, FAQ JSON-LD included", async ({ page }) => {
+  for (const path of FORMER_LAUNCH_GUIDE_PAGES) {
+    await page.goto(path);
+    // textContent, not innerText: FAQ answers inside closed accordions count too.
+    const text = await page.evaluate(() => {
+      const body = document.body.cloneNode(true) as HTMLElement;
+      body.querySelectorAll("script, style").forEach((el) => el.remove());
+      return (body.textContent ?? "").replace(/\s+/g, " ");
+    });
+    expect(text, path).toContain("former Launch Guide");
+    expect(text.match(BARE_LAUNCH_GUIDE), `${path} page text`).toBeNull();
+    const jsonLd = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
+    expect(jsonLd.match(BARE_LAUNCH_GUIDE), `${path} JSON-LD`).toBeNull();
+  }
 });
 
 test("site OG image renders", async ({ request }) => {

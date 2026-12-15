@@ -49,7 +49,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Do I need a hunter to launch on Product Hunt?",
-    a: "No. Product Hunt's Launch Guide says you can and should hunt your own product, and that there is no need for a special hunter. Its launch guide on producthunt.com adds that hunting is just posting, and that anyone with a personal Product Hunt account can do it. Paying someone to hunt your product goes against Product Hunt's guidelines.",
+    a: "No. Product Hunt's former Launch Guide (archived 20 October 2026) said you can and should hunt your own product, and that there is no need for a special hunter. Its launch guide on producthunt.com adds that hunting is just posting, and that anyone with a personal Product Hunt account can do it. Paying someone to hunt your product goes against Product Hunt's guidelines.",
   },
   {
     q: "What time does a Product Hunt launch go live?",
@@ -57,7 +57,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Can I ask people to upvote my Product Hunt launch?",
-    a: "No. The Launch Guide says never to ask outright for upvotes or run anything that requires them, because it breaks Product Hunt's rules and can get the launch disqualified. Share the link, tell people what you built and ask for feedback instead. Votes that Product Hunt's systems judge to be fake are removed.",
+    a: "No. Product Hunt's former Launch Guide (archived 20 October 2026) said never to ask outright for upvotes or run anything that requires them, because it breaks Product Hunt's rules and can get the launch disqualified. Its current Build your product page article says to ask for feedback, never for upvotes. Share the link, tell people what you built and ask for feedback instead. Votes that Product Hunt's systems judge to be fake are removed.",
   },
   {
     q: "How long after signing up can I post a product?",
@@ -73,7 +73,7 @@ export default function ProductHuntLaunchPostPage() {
   return (
     <BlogPostLayout post={p}>
       <p>
-        Product Hunt publishes a lot about how it wants you to launch: a Launch Guide in its help center (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026), a longer launch guide on producthunt.com,
+        Product Hunt publishes a lot about how it wants you to launch: a former Launch Guide in its help center (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026), a longer launch guide on producthunt.com,
         and posting, commenting and community guidelines. This post explains how launching on Product Hunt works according to those pages: how the site ranks launches, whether
         yours is a good fit, who can post, the rules on upvotes, what the listing needs and what launch day and the weeks after look like. Every rule is quoted and linked, so
         you can check it yourself.
@@ -93,7 +93,7 @@ export default function ProductHuntLaunchPostPage() {
       <ul>
         <li>
           <strong>Every day is a separate race.</strong> The <a href={SRC.preparing}>launch preparation page</a> says <q>The homepage runs on a 24-hour cycle based on Pacific
-          Standard Time.</q> The Launch Guide adds: <q>Your launch is eligible to be featured on the leaderboard for your launch day, where it competes with other products for
+          Standard Time.</q> The former Launch Guide adds: <q>Your launch is eligible to be featured on the leaderboard for your launch day, where it competes with other products for
           the day&apos;s rank. After launch day, it keeps a permanent home on Product Hunt through your Product Page.</q>
         </li>
         <li>
@@ -138,7 +138,7 @@ export default function ProductHuntLaunchPostPage() {
         </li>
         <li>
           <strong>Something with an edge.</strong> The Featuring Guidelines look for products that are useful, novel, well crafted or creative, and say{" "}
-          <q>Featured launches don’t need to score high in every category - often they spike in one or two of these.</q> The Launch Guide asks for <q>A clear edge. Make it
+          <q>Featured launches don’t need to score high in every category - often they spike in one or two of these.</q> The former Launch Guide asks for <q>A clear edge. Make it
           obvious how you stand apart from what&apos;s already out there.</q>
         </li>
       </ul>
@@ -165,7 +165,7 @@ export default function ProductHuntLaunchPostPage() {
         </li>
         <li>
           <strong>First place isn&apos;t the only outcome that counts.</strong> Product Hunt calls it a myth that a launch is only worth it at number one:{" "}
-          <q>False. Everybody wants to be #1, but there are plenty of reasons to launch besides reaching the top of the leaderboard.</q> The Launch Guide&apos;s advice is to{" "}
+          <q>False. Everybody wants to be #1, but there are plenty of reasons to launch besides reaching the top of the leaderboard.</q> The former Launch Guide&apos;s advice is to{" "}
           <q>Care more about real engagement than numbers like point totals.</q>
         </li>
       </ul>
@@ -208,7 +208,7 @@ export default function ProductHuntLaunchPostPage() {
       <ul>
         <li>
           <strong>Anyone can hunt, including you.</strong> The before launch page says: <q>Hunting is just posting. A hunter can be anybody with a personal Product Hunt account.
-          That can be you, your co-makers, or an enthusiastic user.</q> The Launch Guide goes further: <q>You can and should hunt your own product. There&apos;s no need for a
+          That can be you, your co-makers, or an enthusiastic user.</q> The former Launch Guide goes further: <q>You can and should hunt your own product. There&apos;s no need for a
           special hunter.</q>
         </li>
         <li>
@@ -254,7 +254,7 @@ export default function ProductHuntLaunchPostPage() {
         </li>
       </ul>
       <p>
-        The Launch Guide&apos;s only advice on choosing the day is about you, not the calendar: <q>Pick a day when you can be around for the key stretches, like the first few
+        The former Launch Guide&apos;s only advice on choosing the day is about you, not the calendar: <q>Pick a day when you can be around for the key stretches, like the first few
         hours and your audience&apos;s peak time.</q> The <Link href="/product-hunt-launch-checklist#one-week-out">checklist</Link> covers picking the day in practice.
       </p>
 
@@ -262,7 +262,7 @@ export default function ProductHuntLaunchPostPage() {
       <p>This is where launches get into trouble, and Product Hunt says the same thing across its pages.</p>
       <ul>
         <li>
-          <strong>Don&apos;t ask for upvotes.</strong> The Launch Guide: <q>never ask outright for upvotes or run anything that requires them. It breaks Product Hunt&apos;s rules
+          <strong>Don&apos;t ask for upvotes.</strong> The former Launch Guide: <q>never ask outright for upvotes or run anything that requires them. It breaks Product Hunt&apos;s rules
           and can get your launch disqualified.</q> Asked whether you can ask friends and family, the help center <a href={SRC.askUpvotes}>answers</a>:{" "}
           <q>Please don&apos;t. People should upvote things they genuinely like or find interesting, not because they were peer pressured to do so.</q> It warns that{" "}
           <q>asking or incentivizing people to upvote may trigger the algorithm to drop the product in the ranks or remove it from the homepage entirely.</q>
@@ -323,7 +323,7 @@ export default function ProductHuntLaunchPostPage() {
           <strong>Pricing.</strong> <q>Broadly, the three options are: free, paid, and paid (with a free trial or plan).</q>
         </li>
         <li>
-          <strong>Shoutouts.</strong> The Launch Guide suggests <q>Shoutouts to the tools that helped you build it (in the Shoutouts field)</q>, and the launch preparation page
+          <strong>Shoutouts.</strong> The former Launch Guide suggests <q>Shoutouts to the tools that helped you build it (in the Shoutouts field)</q>, and the launch preparation page
           notes <q>You only get three shoutouts per product launch</q>. If you built with Cursor, Lovable, Bolt or v0, this is where to credit them.
         </li>
       </ul>
@@ -331,10 +331,10 @@ export default function ProductHuntLaunchPostPage() {
       <h2 id="launch-day">What launch day and after look like</h2>
       <h3>On the day</h3>
       <p>
-        Product Hunt describes launch day as a day of conversation. The Launch Guide: <q>When launch day arrives, show up and be present. Reply to comments quickly and honestly,
+        Product Hunt describes launch day as a day of conversation. The former Launch Guide: <q>When launch day arrives, show up and be present. Reply to comments quickly and honestly,
         and walk people through how and why you built it.</q> The sharing your launch page puts it this way:{" "}
         <q>Your two most important tasks on launch day are getting the word out, and being accessible to the community by responding to comments in real time or as close to it
-        as possible.</q> The Launch Guide&apos;s short version: <q>Engage like a human. Invite feedback instead of fishing for votes.</q>
+        as possible.</q> The former Launch Guide&apos;s short version: <q>Engage like a human. Invite feedback instead of fishing for votes.</q>
       </p>
       <ul>
         <li>
@@ -358,7 +358,7 @@ export default function ProductHuntLaunchPostPage() {
       <h3>The weeks after</h3>
       <ul>
         <li>
-          <strong>The conversation carries on.</strong> The Launch Guide&apos;s list starts with <q>Keep replying to comments for a few days afterward.</q> and includes{" "}
+          <strong>The conversation carries on.</strong> The former Launch Guide&apos;s list starts with <q>Keep replying to comments for a few days afterward.</q> and includes{" "}
           <q>Turn the best feedback into real improvements.</q>
         </li>
         <li>
@@ -368,7 +368,7 @@ export default function ProductHuntLaunchPostPage() {
         </li>
         <li>
           <strong>Your forum keeps followers informed.</strong> Every product has a forum, and the <a href={SRC.forums}>forum guide</a> says{" "}
-          <q>Every thread posted within a product forum notifies all of that product’s followers</q>. The Launch Guide suggests you{" "}
+          <q>Every thread posted within a product forum notifies all of that product’s followers</q>. The former Launch Guide suggests you{" "}
           <q>Announce new updates in the Forums to reach new users.</q>
         </li>
         <li>
@@ -401,7 +401,7 @@ export default function ProductHuntLaunchPostPage() {
         always agree with each other, and they change without notice, so check the links before you launch.
       </p>
       <ul>
-        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
+        <li>Former <a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center (dated May 2025)</li>
         <li><a href={SRC.access}>How can I get access to post?</a>, Product Hunt Help Center (dated July 2025)</li>
         <li><a href={SRC.community}>Community Guidelines</a>, Product Hunt Help Center (dated April 2025)</li>

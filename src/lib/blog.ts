@@ -97,7 +97,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Looking for the best Product Hunt launch tools? We ran one open-source repo through 10 free tiers and checked the copy and images against Product Hunt specs.",
     published: "2026-10-27",
-    updated: "2026-12-09",
+    updated: "2026-12-15",
     readingMinutes: 22,
   },
   {
@@ -137,7 +137,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       "Launching on Product Hunt, from its own help center: how it works, whether to launch there, who can post, the rules on upvotes, and what follows launch day.",
     published: "2026-10-21",
-    updated: "2026-12-09",
+    updated: "2026-12-15",
     readingMinutes: 19,
   },
   {

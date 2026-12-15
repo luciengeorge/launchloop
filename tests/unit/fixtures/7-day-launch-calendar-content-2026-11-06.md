@@ -85,7 +85,7 @@ Write the listing now so launch day is replies, not drafting.
 
 - **Confirm the Product Hunt listing is live** just after 12:01 AM Pacific and post your maker comment. (Product Hunt launch checklist)
 - **Post the X thread and LinkedIn post** with the Product Hunt link. (Product Hunt launch checklist)
-- **Share the direct link.** Product Hunt says there is no penalty for linking directly to your product. Ask for feedback, never for upvotes. (Product Hunt launch checklist)
+- **Share the direct link.** Product Hunt says there is no penalty for linking directly to your product. (Product Hunt launch checklist)
 - **Reply to comments for the rest of the day.** Product Hunt's former Launch Guide ([archived 20 October 2026](https://web.archive.org/web/20261020131559/https://help.producthunt.com/en/articles/17350772-launch-guide)): show up and be present; reply quickly and honestly. (How to launch on Product Hunt)
 - **If points drop,** in most cases Product Hunt's filters removed votes it judged non-genuine. Keep replying; do not chase votes. (How to launch on Product Hunt)
 - **Indie Hackers forum post** can go out today or in the next day or two, as a lessons post, not a "we launched, upvote us" post. (How to launch on Indie Hackers)

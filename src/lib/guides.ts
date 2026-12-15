@@ -46,7 +46,7 @@ export const GUIDES: Guide[] = [
     description:
       "How to write a Product Hunt tagline that earns the click: six formulas, good and weak examples, mistakes to avoid, and how it fits with your listing.",
     published: "2026-10-18",
-    updated: "2026-12-14",
+    updated: "2026-12-15",
   },
   {
     slug: "how-to-promote-on-reddit",
@@ -80,7 +80,7 @@ export const LAUNCH_CALENDAR: Guide = {
   description:
     "What to do on each day of the week before a launch: Product Hunt, your share card, BetaList, Indie Hackers and free directories, with a source for each task.",
   published: "2026-11-06",
-  updated: "2026-12-14",
+  updated: "2026-12-15",
 };
 
 export const guidePath = (g: Pick<Guide, "slug">) => `/${g.slug}`;

@@ -109,8 +109,9 @@ export default function ProductHuntTaglineGuidePage() {
           <a href={SRC.howToPost}>help center</a>. So the tagline is where the description goes.
         </li>
         <li>
-          <strong>Plain words.</strong> The Launch Guide asks makers to skip the marketing gloss and &ldquo;say what the product does so someone gets it on the first
-          read&rdquo;, with the Mom test as the bar.
+          <strong>Plain words.</strong> Product Hunt&apos;s former Launch Guide (<a href={SRC.launchGuide}>archived 20 October 2026</a>) asked makers to skip the marketing
+          gloss and &ldquo;say what the product does so someone gets it on the first read&rdquo;, with the Mom test as the bar. The current{" "}
+          <a href={SRC.buildPage}>Build your product page</a> article puts it as <q>Say exactly what the product does.</q>
         </li>
       </ul>
       <p>
@@ -191,15 +192,15 @@ export default function ProductHuntTaglineGuidePage() {
         <li><strong>Tagline:</strong> what it does, and for whom. Its one job is the click.</li>
         <li>
           <strong>Description:</strong> the next level of detail on your launch page. Product Hunt&apos;s help article <a href={SRC.buildPage}>Build your product page</a> allows up to
-          500 characters (checked 9 December 2026). We recommend 260 or under. Cover the problem, how the product works and one detail only you can claim.
+          500 characters (re-read 14 December 2026). We recommend 260 or under. Cover the problem, how the product works and one detail only you can claim.
         </li>
         <li>
           <strong>Gallery:</strong> at least two images, with 1270×760 recommended, according to the help center. Make the first image show the tagline&apos;s promise
           happening. If the tagline says &ldquo;CSV to dashboard&rdquo;, image one is a CSV becoming a dashboard.
         </li>
         <li>
-          <strong>First comment:</strong> the story. The Launch Guide (<a href={SRC.launchGuide}>archived copy</a>, captured 20 October 2026) calls it the Maker comment, says it sets the tone for the whole conversation,
-          and suggests covering your product, your team, what makes it unique and the story behind the build.
+          <strong>First comment:</strong> the story. Product Hunt&apos;s former Launch Guide (<a href={SRC.launchGuide}>archived 20 October 2026</a>) called it the Maker comment, said it sets the tone for the whole
+          conversation, and suggested covering your product, your team, what makes it unique and the story behind the build.
         </li>
       </ul>
       <h3>A worked example</h3>
@@ -220,7 +221,7 @@ export default function ProductHuntTaglineGuidePage() {
 
       <h2 id="testing">Test it before launch day</h2>
       <ul>
-        <li><strong>Try the Mom test</strong> the Launch Guide suggests. Read the tagline to someone outside tech and ask what the product does. If they can&apos;t say, rewrite it.</li>
+        <li><strong>Try the Mom test</strong> from Product Hunt&apos;s former Launch Guide (archived 20 October 2026). Read the tagline to someone outside tech and ask what the product does. If they can&apos;t say, rewrite it.</li>
         <li><strong>Cover the name and thumbnail.</strong> The tagline should still make sense on its own.</li>
         <li><strong>Read it next to today&apos;s Product Hunt homepage.</strong> Would yours stand out, or blend in with the lines around it?</li>
         <li><strong>Run it through the <Link href={TAGLINE_CHECKER.path}>tagline checker</Link></strong> for the length and the mechanical checks.</li>
@@ -241,7 +242,7 @@ export default function ProductHuntTaglineGuidePage() {
 
       <h2 id="sources">Sources</h2>
       <ul>
-        <li><a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
+        <li>Former <a href={SRC.launchGuide}>Launch Guide</a>, Product Hunt Help Center (archived copy captured 20 October 2026; the live article now returns 404)</li>
         <li><a href={SRC.howToPost}>How to post a product</a>, Product Hunt Help Center</li>
         <li><a href={SRC.buildPage}>4. Build your product page</a>, Product Hunt Help Center (tagline and description limits, dated 1 November 2026, re-read 14 December 2026)</li>
       </ul>

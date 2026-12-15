@@ -93,11 +93,11 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "How long can a Product Hunt tagline be?",
-    a: "60 characters. Product Hunt's Launch Guide says the tagline caps at 60 characters, and its Preparing for launch page says max 60 characters.",
+    a: "60 characters. Product Hunt's former Launch Guide (archived 20 October 2026) said the tagline caps at 60 characters, and its current Build your product page article says up to 60 characters.",
   },
   {
     q: "How long can the Product Hunt description be?",
-    a: "Product Hunt's own pages disagree. The Launch Guide and How to post a product say 260 characters, while Preparing for launch says 500. This post tested every description against 260 and also reports whether it fits 500.",
+    a: "Product Hunt's current Build your product page article allows up to 500 characters. When we read them on 27 October 2026, its former Launch Guide (archived 20 October 2026) and How to post a product said 260. This post tested every description against 260 and also reports whether it fits 500.",
   },
   {
     q: "What size should Product Hunt gallery images be?",
@@ -158,11 +158,11 @@ export default function ProductHuntLaunchToolsPostPage() {
       <p>Product Hunt states its limits on three pages, and they don&apos;t all agree. All three were read on 27 October 2026.</p>
       <ul>
         <li>
-          <strong>Tagline: 60 characters.</strong> The Launch Guide (<a href={PH.launchGuide}>archived copy</a>, captured 20 October 2026) says the <q>tagline caps at 60 characters</q>, and{" "}
+          <strong>Tagline: 60 characters.</strong> The former Launch Guide (<a href={PH.launchGuide}>archived copy</a>, captured 20 October 2026) said the <q>tagline caps at 60 characters</q>, and{" "}
           <a href={PH.preparing}>Preparing for launch</a> lists <q>Tagline (max 60 characters)</q>.
         </li>
         <li>
-          <strong>Description: 260 or 500 characters.</strong> The Launch Guide says <q>260 characters max</q> and{" "}
+          <strong>Description: 260 or 500 characters.</strong> The former Launch Guide said <q>260 characters max</q> and{" "}
           <a href={PH.howToPost}>How to post a product</a> says <q>within 260 characters</q>, but Preparing for launch says <q>Description (max 500 characters)</q>. We
           tested every description against 260, the stricter figure, and also report whether it fits 500.
         </li>
@@ -567,7 +567,7 @@ export default function ProductHuntLaunchToolsPostPage() {
       </p>
       <ul>
         <li>
-          <a href={PH.launchGuide}>Launch Guide</a> (archived copy captured 20 October 2026; we read the live article on 27 October 2026 and it now returns 404), <a href={PH.howToPost}>How to post a product</a> and <a href={PH.preparing}>Preparing for launch</a>, Product Hunt
+          Former <a href={PH.launchGuide}>Launch Guide</a> (archived copy captured 20 October 2026; we read the live article on 27 October 2026 and it now returns 404), <a href={PH.howToPost}>How to post a product</a> and <a href={PH.preparing}>Preparing for launch</a>, Product Hunt
         </li>
         <li><a href={REPO.tree}>emilkowalski/sonner at commit 8e4662b</a> and its <a href={REPO.license}>MIT licence</a>, GitHub</li>
         <li><a href={TOOL.launchloopPricing}>Pricing</a> and <a href={TOOL.launchloopHome}>homepage</a>, LaunchLoop</li>
