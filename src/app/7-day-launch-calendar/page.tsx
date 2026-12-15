@@ -227,7 +227,7 @@ export default function LaunchCalendarPage() {
           with the Product Hunt link.
         </Task>
         <Task id="day-7-share" title="Share the direct link." from={["phChecklist"]}>
-          Product Hunt says there is no penalty for linking directly to your product. Ask for feedback, never for upvotes.
+          Product Hunt says there is no penalty for linking directly to your product.
         </Task>
         <Task id="day-7-reply" title="Reply to comments for the rest of the day." from={["phLaunch"]}>
           Product Hunt&apos;s former Launch Guide (<a href={PH.formerLaunchGuide}>archived 20 October 2026</a>): show up and be present; reply quickly and honestly.

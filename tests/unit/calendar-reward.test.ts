@@ -57,11 +57,27 @@ describe("newsletter-calendar-reward off (production until Lucien's OK)", () => 
 });
 
 describe("newsletter-calendar-reward on", () => {
+  it("every page the flag publishes meets seo.spec's metadata limits (title 50 to 59 with the suffix, description 138 to 158), uniquely", async () => {
+    flag.on = true;
+    const all = indexablePages({ calendarReward: true });
+    for (const p of calendarRewardPages()) {
+      const title = `${p.title} · ${SITE.name}`;
+      expect(title.length, title).toBeGreaterThanOrEqual(50);
+      expect(title.length, title).toBeLessThanOrEqual(59);
+      expect(p.description.length, p.description).toBeGreaterThanOrEqual(138);
+      expect(p.description.length, p.description).toBeLessThanOrEqual(158);
+      expect(all.filter((o) => o.description === p.description), p.path).toHaveLength(1);
+      expect(all.filter((o) => o.title === p.title), p.path).toHaveLength(1);
+    }
+    const issue = await issueMetadata();
+    expect(issue.description).toBe(calendarRewardPages().find((p) => p.path === "/newsletter/1")?.description);
+  });
+
   it("adds the calendar and the archive to the sitemap, once each, with their lastmod", async () => {
     flag.on = true;
     const entries = await sitemap();
     for (const p of REWARD_PATHS) expect(entries.filter((e) => new URL(e.url).pathname === p), p).toHaveLength(1);
-    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-12-14");
+    expect(entries.find((e) => e.url.endsWith("/7-day-launch-calendar"))?.lastModified).toBe("2026-12-15");
     expect(entries.find((e) => e.url.endsWith("/newsletter/1"))?.lastModified).toBe("2026-10-27");
     expect(entries).toHaveLength(indexablePages().length + 3);
   });

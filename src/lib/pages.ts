@@ -165,7 +165,7 @@ export function issuePage(issue: NewsletterIssue): SitePage {
   return {
     path: issuePath(issue),
     title: issue.metaTitle,
-    description: issue.preview,
+    description: issue.metaDescription ?? issue.preview,
     updated: issue.updated,
     type: "article",
     image: { url: `/og/newsletter-${issue.number}`, alt: `${issue.subject} · ${SITE.name}` },
