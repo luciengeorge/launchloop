@@ -4,7 +4,13 @@ import { MemoryStore } from "./memory-store";
 const kv = vi.hoisted(() => ({ store: undefined as unknown }));
 vi.mock("@/lib/store", () => ({ store: () => kv.store }));
 vi.mock("@/lib/email", () => ({ resend: () => null, sendEmail: vi.fn(), newsletterWelcomeEmail: vi.fn(async () => ({})) }));
-vi.mock("@/lib/observability", () => ({ captureException: vi.fn(), captureExceptionThrottled: vi.fn(), captureMessage: vi.fn() }));
+// Sentry calls are stubbed; logEvent stays real (one console.info line), so the blocked-signup log tests read what the runtime log would show.
+vi.mock("@/lib/observability", async (actual) => ({
+  ...(await actual<typeof import("@/lib/observability")>()),
+  captureException: vi.fn(),
+  captureExceptionThrottled: vi.fn(),
+  captureMessage: vi.fn(),
+}));
 // Outside a request scope next/server's after() throws; run the callback straight away instead.
 vi.mock("next/server", async (actual) => ({ ...(await actual<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
 vi.mock("@/lib/analytics-server", async (actual) => ({ ...(await actual<typeof import("@/lib/analytics-server")>()), captureServerEvent: vi.fn(async () => {}) }));
@@ -491,5 +497,162 @@ describe("POST /api/newsletter origin check", () => {
       await postForm({ ...FORM, email }, { host: "internal.example", "x-forwarded-host": "launchloop.dev", origin: "https://launchloop.dev" });
       await expectSignedUp(email, "form");
     });
+  });
+});
+
+/**
+ * Slice 3-blocked-log-edge-tests (launchloop-newsletter-signup-forensics). Every fake success logs one line, so a person
+ * wrongly blocked by #139 shows up in the runtime logs: event newsletter_blocked and a reason, nothing else. Reasons, in
+ * this order when several apply: honeypot (website filled), missing_key (website not a string), cross_origin (not
+ * same-origin). The line goes to console.info, either directly or through logEvent (which is console.info of one JSON line),
+ * so the tests read console.info and accept both shapes. The response must not change.
+ */
+describe("POST /api/newsletter blocked-signup reason log", () => {
+  const MARK = { ip: "198.51.100.250", origin: "https://evil-origin-marker.example", ua: "QA-UA-marker/9.9", referer: "https://referer-marker.example/page", custom: "header-value-marker" };
+  let info: ReturnType<typeof vi.spyOn>;
+  let spies: ReturnType<typeof vi.spyOn>[] = [];
+
+  beforeEach(() => {
+    info = vi.spyOn(console, "info").mockImplementation(() => {});
+    spies = (["log", "warn", "error", "debug"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+  });
+
+  /** console.info calls as records: a JSON line ({"event":...}) or (event, fields). Non-log noise is kept as { raw }. */
+  function records(): Record<string, unknown>[] {
+    return info.mock.calls.map((args: unknown[]) => {
+      if (args.length === 1 && typeof args[0] === "string") {
+        try {
+          const parsed = JSON.parse(args[0]);
+          if (parsed && typeof parsed === "object") return parsed as Record<string, unknown>;
+        } catch {
+          // not JSON
+        }
+        return { raw: args[0] } as Record<string, unknown>;
+      }
+      if (typeof args[0] === "string" && args[1] && typeof args[1] === "object") return { event: args[0], ...(args[1] as Record<string, unknown>) };
+      return { raw: args } as Record<string, unknown>;
+    });
+  }
+  const blocked = () => records().filter((r) => r.event === "newsletter_blocked" || JSON.stringify(r).includes("newsletter_blocked"));
+  /** Everything the route wrote to the console in this test, as one string. */
+  const allOutput = () => JSON.stringify([info, ...spies].map((s) => s.mock.calls));
+
+  async function snapshot(res: Response) {
+    return { status: res.status, headers: [...res.headers.entries()].sort(), body: await res.text() };
+  }
+
+  type Row = [label: string, kind: "form" | "js", fields: Record<string, unknown>, headers: Extra, reason: "honeypot" | "missing_key" | "cross_origin"];
+  const rows: Row[] = [
+    ["honeypot, form", "form", { website: "https://cheap-seo.example/" }, {}, "honeypot"],
+    ["honeypot, JS", "js", { website: "https://cheap-seo.example/" }, {}, "honeypot"],
+    ["missing key, form", "form", { website: undefined }, {}, "missing_key"],
+    ["missing key, JS", "js", { website: undefined }, {}, "missing_key"],
+    ["website null (not a string), JS", "js", { website: null }, {}, "missing_key"],
+    ["website a number (not a string), JS", "js", { website: 0 }, {}, "missing_key"],
+    ["no Origin and no Sec-Fetch-Site, form", "form", {}, { origin: undefined }, "cross_origin"],
+    ["foreign Origin, JS", "js", {}, { origin: MARK.origin }, "cross_origin"],
+    ["Origin: null, form", "form", {}, { origin: "null" }, "cross_origin"],
+    ["Sec-Fetch-Site: cross-site and no Origin, JS", "js", {}, { origin: undefined, "sec-fetch-site": "cross-site" }, "cross_origin"],
+    ["no host, no x-forwarded-host, no Origin, form", "form", {}, { host: undefined, origin: undefined }, "cross_origin"],
+    ["precedence: honeypot beats cross_origin", "form", { website: "https://cheap-seo.example/" }, { origin: MARK.origin }, "honeypot"],
+    ["precedence: missing_key beats cross_origin, form", "form", { website: undefined }, { origin: undefined }, "missing_key"],
+    ["precedence: missing_key (null) beats cross_origin, JS", "js", { website: null }, { origin: MARK.origin }, "missing_key"],
+  ];
+
+  const send = (kind: "form" | "js", email: string, fields: Record<string, unknown>, headers: Extra) => {
+    const extra: Extra = { "x-forwarded-for": MARK.ip, "user-agent": MARK.ua, referer: MARK.referer, "x-qa-marker": MARK.custom, ...headers };
+    return kind === "form"
+      ? postForm({ placement: "home_inline", next: "/", email, ...(fields as Extra) }, extra)
+      : postJson({ placement: "home_inline", email, analyticsId: PAGE_ID, ...fields }, extra);
+  };
+
+  it.each(rows)("%s: logs reason exactly once, nothing else, no PII, and the fake success is unchanged", async (_, kind, fields, headers, reason) => {
+    const email = "Blocked-Person@LaunchLoop.dev";
+    const res = await send(kind, email, fields, headers);
+    if (kind === "form") {
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    } else {
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+    }
+    expect(vi.mocked(addContact)).not.toHaveBeenCalled();
+    expect(blocked()).toEqual([{ event: "newsletter_blocked", reason }]);
+    const out = allOutput().toLowerCase();
+    for (const secret of [email.toLowerCase(), "blocked-person", MARK.ip, MARK.origin, "evil-origin-marker", MARK.ua.toLowerCase(), "referer-marker", MARK.custom]) expect(out).not.toContain(secret);
+  });
+
+  it.each([
+    ["form with our Origin", "form", {}],
+    ["JS with our Origin", "js", {}],
+    ["form with no Origin but Sec-Fetch-Site: same-origin", "form", { origin: undefined, "sec-fetch-site": "same-origin" }],
+    ["JS with Sec-Fetch-Site: Same-Origin (any case)", "js", { origin: undefined, "sec-fetch-site": "Same-Origin" }],
+  ] as const)("a real signup (%s) logs nothing blocked", async (_, kind, headers) => {
+    await send(kind, "real-person@launchloop.dev", { website: "" }, headers);
+    expect(vi.mocked(addContact)).toHaveBeenCalledOnce();
+    expect(blocked()).toEqual([]);
+  });
+
+  it("a bad address or a rate-limited post isn't a fake success, so it logs nothing blocked", async () => {
+    expect((await send("js", "not-an-email", { website: undefined }, { origin: undefined })).status).toBe(400);
+    const same = { "x-forwarded-for": "203.0.113.200" };
+    let last = 0;
+    for (let i = 0; i < 11; i++) last = (await postJson({ email: "nope", placement: "footer" }, same)).status;
+    expect(last).toBe(429);
+    expect(blocked()).toEqual([]);
+  });
+
+  it("the response stays identical to a person's (status, every header, body) on both paths", async () => {
+    const form = { placement: "blog_inline", next: "/blog/how-to-launch-on-product-hunt" };
+    expect(await snapshot(await postForm({ ...form, email: "bot-a@launchloop.dev" }, { origin: undefined }))).toEqual(await snapshot(await postForm({ ...form, email: "person-a@launchloop.dev" })));
+    expect(await snapshot(await postJson({ email: "bot-b@launchloop.dev", placement: "footer", website: null }))).toEqual(await snapshot(await postJson({ email: "person-b@launchloop.dev", placement: "footer" })));
+    expect(blocked().map((r) => r.reason)).toEqual(["cross_origin", "missing_key"]);
+  });
+});
+
+/**
+ * Pins the #139 decisions that only QA's scratch tests caught (slice 2 verify.md, mutations M6, M8, M9, M14). They pass on
+ * today's route; each one fails when its mutation is applied.
+ */
+describe("POST /api/newsletter origin check: pinned decisions", () => {
+  const FORM = { placement: "home_inline", next: "/" };
+  let n = 0;
+  const fresh = () => "pin-" + ++n + "@launchloop.dev";
+  const subscribed = (email: string) => vi.mocked(addContact).mock.calls.some(([e]) => e === email);
+
+  it("x-forwarded-host lists use the first value only (spaces trimmed)", async () => {
+    const first = fresh();
+    await postForm({ ...FORM, email: first }, { host: "internal.example", "x-forwarded-host": "a.example, b.example", origin: "https://a.example" });
+    expect(subscribed(first)).toBe(true);
+    const second = fresh();
+    const res = await postForm({ ...FORM, email: second }, { host: "internal.example", "x-forwarded-host": "a.example, b.example", origin: "https://b.example" });
+    expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    expect(subscribed(second)).toBe(false);
+  });
+
+  it.each([
+    ["host header", { host: "LaunchLoop.dev", origin: "https://launchloop.dev" }],
+    ["x-forwarded-host", { host: "internal.example", "x-forwarded-host": "WWW.LaunchLoop.dev", origin: "https://www.launchloop.dev" }],
+  ] as const)("a mixed-case request host (%s) still matches the Origin's host", async (_, headers) => {
+    const email = fresh();
+    const res = await postForm({ ...FORM, email }, headers);
+    expect(res.status).toBe(303);
+    expect(subscribed(email)).toBe(true);
+  });
+
+  it.each(["form", "js"] as const)("no host, no x-forwarded-host and no Origin is a bot, not a crash (%s)", async (kind) => {
+    const email = fresh();
+    const extra = { host: undefined, origin: undefined };
+    const res = kind === "form" ? await postForm({ ...FORM, email }, extra) : await postJson({ email, placement: "home_inline" }, extra);
+    expect(res.status).toBe(kind === "form" ? 303 : 200);
+    if (kind === "form") expect(res.headers.get("location")).toBe("/?subscribed=1&from=home_inline#newsletter");
+    else expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+    expect(subscribed(email)).toBe(false);
+  });
+
+  it.each(["Same-Origin", "SAME-ORIGIN"])("Sec-Fetch-Site %s (any case) is same-origin", async (value) => {
+    const email = fresh();
+    await postJson({ email, placement: "home_inline" }, { origin: undefined, "sec-fetch-site": value });
+    expect(subscribed(email)).toBe(true);
   });
 });

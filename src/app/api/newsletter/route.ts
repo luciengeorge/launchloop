@@ -15,7 +15,7 @@ import {
   newsletterReturnPath,
   parsePlacement,
 } from "@/lib/newsletter";
-import { captureException, captureMessage } from "@/lib/observability";
+import { captureException, captureMessage, logEvent } from "@/lib/observability";
 import { readBody } from "@/lib/form-body";
 import { newsletterLimit, welcomeEmailLimit } from "@/lib/rate-limit";
 import { store } from "@/lib/store";
@@ -39,7 +39,11 @@ export async function POST(req: Request) {
     const email = normaliseEmail(data.email);
     if (isUndeliverableEmail(email)) return respond({ ok: false, error: "reserved" });
     // Our form always posts its off-screen honeypot, empty, from our own origin. Anything else is a bot, and it gets a new signup's response so it can't tell.
-    if (typeof data.website !== "string" || data.website.trim() || !isSameOrigin(req)) return respond({ ok: true, welcome: "sent" });
+    const blocked = typeof data.website !== "string" ? "missing_key" : data.website.trim() ? "honeypot" : isSameOrigin(req) ? null : "cross_origin";
+    if (blocked) {
+      logEvent("newsletter_blocked", { reason: blocked });
+      return respond({ ok: true, welcome: "sent" });
+    }
 
     await addContact(email, "newsletter", { placement });
     const welcome = await claimWelcome(email, placement);
