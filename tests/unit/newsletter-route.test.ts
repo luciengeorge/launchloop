@@ -22,10 +22,19 @@ const { POST } = await import("@/app/api/newsletter/route");
 const PAGE_ID = "0a4e365a-c22b-4d4f-9a39-0d1b2c3d4e5f";
 let ip = 0;
 const headers = () => ({ "x-forwarded-for": `198.51.100.${++ip}` });
-const postJson = (body: Record<string, unknown>, extra: Record<string, string> = {}) =>
-  POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: { ...headers(), ...extra, "Content-Type": "application/json" }, body: JSON.stringify(body) }));
-const postForm = (fields: Record<string, string>, extra: Record<string, string> = {}) =>
-  POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: { ...headers(), ...extra, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fields) }));
+/**
+ * What a browser sends when a visitor submits the form on our own page: the page's own origin as Origin, and the site's
+ * host as the request host. Every helper adds these (and an empty `website` field) unless a test overrides them, so a
+ * test only says what it wants to change. An undefined value removes a header or field, e.g. `{ origin: undefined }`.
+ */
+const OWN = { host: "localhost", origin: "http://localhost" };
+type Extra = Record<string, string | undefined>;
+const defined = <T extends Record<string, string | undefined>>(o: T) => Object.entries(o).filter(([, v]) => v !== undefined) as [string, string][];
+const ownHeaders = (extra: Extra = {}) => Object.fromEntries(defined({ ...headers(), ...OWN, ...extra }));
+const postJson = (body: Record<string, unknown>, extra: Extra = {}) =>
+  POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: { ...ownHeaders(extra), "Content-Type": "application/json" }, body: JSON.stringify({ website: "", ...body }) }));
+const postForm = (fields: Extra, extra: Extra = {}) =>
+  POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: { ...ownHeaders(extra), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(defined({ website: "", ...fields })) }));
 
 const captured = () =>
   vi.mocked(captureServerEvent).mock.calls.map(([event, params]) => ({ event, ...params, properties: params.properties as Record<string, unknown> }));
@@ -185,7 +194,7 @@ describe("POST /api/newsletter honeypot: a filled website field", () => {
   it("a multipart form post is caught too", async () => {
     const body = new FormData();
     for (const [k, v] of Object.entries({ email: "victim3@launchloop.dev", placement: "blog_inline", next: "/blog/og-image-size", website: BOT_URL })) body.set(k, v);
-    const res = await POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: headers(), body }));
+    const res = await POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: ownHeaders(), body }));
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/blog/og-image-size?subscribed=1&from=blog_inline#newsletter");
     await expectNoSideEffects("victim3@launchloop.dev");
@@ -220,7 +229,7 @@ describe("POST /api/newsletter honeypot: a filled website field", () => {
   });
 });
 
-describe("POST /api/newsletter honeypot: an empty or missing website field changes nothing", () => {
+describe("POST /api/newsletter honeypot: an empty website field changes nothing", () => {
   async function expectSignedUp(email: string, submitted: "form" | "js") {
     expect(vi.mocked(addContact)).toHaveBeenCalledWith(email, "newsletter", { placement: "home_inline" });
     expect(await (kv.store as MemoryStore).get(`contact:newsletter:${email}`)).toMatchObject({ email, placement: "home_inline" });
@@ -231,7 +240,6 @@ describe("POST /api/newsletter honeypot: an empty or missing website field chang
 
   it.each([
     ["present but empty", { website: "" }],
-    ["absent", {}],
     ["whitespace only (treated as empty)", { website: "   " }],
   ] as const)("form post with the field %s: contact, welcome email and event, as today", async (_, extra) => {
     const res = await postForm({ email: "nojs-human@launchloop.dev", placement: "home_inline", next: "/", ...extra });
@@ -244,7 +252,7 @@ describe("POST /api/newsletter honeypot: an empty or missing website field chang
     const res = await POST(
       new Request("http://localhost/api/newsletter", {
         method: "POST",
-        headers: { ...headers(), "Content-Type": "application/x-www-form-urlencoded" },
+        headers: { ...ownHeaders(), "Content-Type": "application/x-www-form-urlencoded" },
         body: "placement=home_inline&next=%2F&website=&email=raw-form%40launchloop.dev",
       }),
     );
@@ -252,12 +260,236 @@ describe("POST /api/newsletter honeypot: an empty or missing website field chang
     await expectSignedUp("raw-form@launchloop.dev", "form");
   });
 
-  it.each([
-    ["empty", { website: "" }],
-    ["absent", {}],
-  ] as const)("JS post with the field %s: contact, welcome email and event, as today", async (_, extra) => {
-    const res = await postJson({ email: "js-human@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, isWebdriver: false, ...extra });
+  it("JS post with the field empty: contact, welcome email and event, as today", async () => {
+    const res = await postJson({ email: "js-human@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, isWebdriver: false, website: "" });
     expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
     await expectSignedUp("js-human@launchloop.dev", "js");
+  });
+});
+
+/**
+ * Slice 2-origin-check (launchloop-newsletter-signup-forensics). After #138 a bot still got through: it loads the home
+ * page, then posts the no-JS form with `website` empty or missing and no sign of coming from our page. So a post is a bot
+ * when the `website` key is absent, or when it isn't same-origin: it passes only if the Origin's host equals the request
+ * host (x-forwarded-host, else host) OR Sec-Fetch-Site is same-origin. A bot gets exactly the response a new human signup
+ * gets, and nothing happens. Expected values come from today's success responses (303 to newsletterReturnPath, or
+ * { ok: true, welcome: "sent" }) and the rule above, not from any implementation.
+ */
+describe("POST /api/newsletter origin check", () => {
+  const FORM = { placement: "home_inline", next: "/" };
+  const HUMAN_LOCATION = "/?subscribed=1&from=home_inline#newsletter";
+  let n = 0;
+  const fresh = () => `bot-${++n}@launchloop.dev`;
+
+  async function expectNoSideEffects(email: string) {
+    expect(vi.mocked(addContact)).not.toHaveBeenCalled();
+    expect(vi.mocked(newsletterWelcomeEmail)).not.toHaveBeenCalled();
+    expect(vi.mocked(sendEmail)).not.toHaveBeenCalled();
+    expect(captured()).toEqual([]);
+    expect((kv.store as MemoryStore).keys().filter((k) => k.includes(email))).toEqual([]);
+  }
+
+  async function expectSignedUp(email: string, submitted: "form" | "js") {
+    expect(vi.mocked(addContact)).toHaveBeenCalledWith(email, "newsletter", { placement: "home_inline" });
+    expect(await (kv.store as MemoryStore).get(`contact:newsletter:${email}`)).toMatchObject({ email, placement: "home_inline" });
+    expect(vi.mocked(newsletterWelcomeEmail).mock.calls).toEqual([[{ to: email }]]);
+    expect(vi.mocked(sendEmail)).toHaveBeenCalledOnce();
+    expect(captured()).toEqual([expect.objectContaining({ event: "newsletter_subscribed", properties: expect.objectContaining({ placement: "home_inline", welcome: "sent", submitted }) })]);
+  }
+
+  async function snapshot(res: Response) {
+    return { status: res.status, location: res.headers.get("location"), type: res.headers.get("content-type"), body: await res.text() };
+  }
+
+  /** Both paths, so a rule can't be wired into one only. */
+  const bothPaths = (extra: Extra, fields: Extra = {}) => ({
+    form: (email: string) => postForm({ ...FORM, email, ...fields }, extra),
+    js: (email: string) => postJson({ placement: "home_inline", email, analyticsId: PAGE_ID, isWebdriver: false, ...fields }, extra),
+  });
+
+  describe("a missing website key is a bot", () => {
+    it("a form post without the key gets the 303 a new human signup gets, and nothing happens", async () => {
+      const email = fresh();
+      const res = await postForm({ ...FORM, email, website: undefined });
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(email);
+    });
+
+    it("a multipart form post without the key is a bot too", async () => {
+      const email = fresh();
+      const body = new FormData();
+      for (const [k, v] of Object.entries({ ...FORM, email })) body.set(k, v);
+      const res = await POST(new Request("http://localhost/api/newsletter", { method: "POST", headers: ownHeaders(), body }));
+      expect(res.status).toBe(303);
+      expect(res.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(email);
+    });
+
+    it("the raw urlencoded body of a bot that drops the field (no website=) is a bot", async () => {
+      const email = fresh();
+      const res = await POST(
+        new Request("http://localhost/api/newsletter", {
+          method: "POST",
+          headers: { ...ownHeaders(), "Content-Type": "application/x-www-form-urlencoded" },
+          body: `placement=home_inline&next=%2F&email=${encodeURIComponent(email)}`,
+        }),
+      );
+      expect(res.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(email);
+    });
+
+    it("a JS post without the key gets the JSON success a new human signup gets, and nothing happens", async () => {
+      const email = fresh();
+      const res = await postJson({ email, placement: "home_inline", analyticsId: PAGE_ID, isWebdriver: false, website: undefined });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+      await expectNoSideEffects(email);
+    });
+
+    it("the bot's response can't be told apart from a human's, on both paths", async () => {
+      const form = { placement: "blog_inline", next: "/blog/how-to-launch-on-product-hunt" };
+      const humanForm = await snapshot(await postForm({ ...form, email: "human-form@launchloop.dev" }));
+      const botForm = await snapshot(await postForm({ ...form, email: "bot-form@launchloop.dev", website: undefined }));
+      expect(botForm).toEqual(humanForm);
+
+      const humanJs = await snapshot(await postJson({ email: "human-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID }));
+      const botJs = await snapshot(await postJson({ email: "bot-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID, website: undefined }));
+      expect(botJs).toEqual(humanJs);
+    });
+
+    it("a bot posting a victim's address doesn't use up that address's welcome: the real person still gets one later", async () => {
+      await postForm({ ...FORM, email: "Hotel-Victim@LaunchLoop.dev", website: undefined });
+      await expectNoSideEffects("hotel-victim@launchloop.dev");
+
+      const res = await postJson({ email: "hotel-victim@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID });
+      expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+      expect(vi.mocked(newsletterWelcomeEmail).mock.calls).toEqual([[{ to: "hotel-victim@launchloop.dev" }]]);
+      expect(vi.mocked(sendEmail)).toHaveBeenCalledOnce();
+    });
+
+    it("an empty website with the key present is still a person (form and JS)", async () => {
+      await postForm({ ...FORM, email: "present-form@launchloop.dev", website: "" });
+      expect(vi.mocked(addContact)).toHaveBeenCalledWith("present-form@launchloop.dev", "newsletter", { placement: "home_inline" });
+      await postJson({ email: "present-js@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID, website: "" });
+      expect(vi.mocked(addContact)).toHaveBeenCalledWith("present-js@launchloop.dev", "newsletter", { placement: "home_inline" });
+    });
+  });
+
+  describe("a post that isn't same-origin is a bot", () => {
+    // Each row is a request that neither carries an Origin on our host nor Sec-Fetch-Site: same-origin.
+    it.each([
+      ["no Origin and no Sec-Fetch-Site (a script that only sets the form fields)", { origin: undefined }],
+      ["a foreign Origin", { origin: "https://evil.example" }],
+      ["Origin: null and no Sec-Fetch-Site", { origin: "null" }],
+      ["Origin: null with Sec-Fetch-Site: cross-site", { origin: "null", "sec-fetch-site": "cross-site" }],
+      ["no Origin with Sec-Fetch-Site: cross-site", { origin: undefined, "sec-fetch-site": "cross-site" }],
+      ["no Origin with Sec-Fetch-Site: same-site (a sibling subdomain is not our origin)", { origin: undefined, "sec-fetch-site": "same-site" }],
+      ["no Origin with Sec-Fetch-Site: none (typed URL or bookmark, never a form post from our page)", { origin: undefined, "sec-fetch-site": "none" }],
+      ["a foreign Origin with Sec-Fetch-Site: cross-site", { origin: "https://evil.example", "sec-fetch-site": "cross-site" }],
+      ["a foreign Origin with Sec-Fetch-Site: same-site", { origin: "https://evil.example", "sec-fetch-site": "same-site" }],
+      ["an Origin on another port of our host", { origin: "http://localhost:3000" }],
+      ["an Origin that only ends with our host (notlocalhost)", { origin: "http://notlocalhost" }],
+      ["an Origin that only starts with our host (localhost.evil.example)", { origin: "http://localhost.evil.example" }],
+      ["an Origin that isn't a URL at all", { origin: "not a url" }],
+      ["an Origin on the apex when the request host is www (host must be equal)", { host: "www.launchloop.dev", origin: "https://launchloop.dev" }],
+    ] as const)("%s: both paths get the fake success and nothing happens", async (_, extra) => {
+      const form = bothPaths(extra);
+      const a = fresh();
+      const resForm = await form.form(a);
+      expect(resForm.status).toBe(303);
+      expect(resForm.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(a);
+
+      const b = fresh();
+      const resJs = await form.js(b);
+      expect(resJs.status).toBe(200);
+      expect(await resJs.json()).toEqual({ ok: true, welcome: "sent" });
+      await expectNoSideEffects(b);
+    });
+
+    it("the bot's response can't be told apart from a human's, on both paths", async () => {
+      const form = { placement: "blog_inline", next: "/blog/how-to-launch-on-product-hunt" };
+      const humanForm = await snapshot(await postForm({ ...form, email: "human-form@launchloop.dev" }));
+      const botForm = await snapshot(await postForm({ ...form, email: "bot-form@launchloop.dev" }, { origin: undefined }));
+      expect(botForm).toEqual(humanForm);
+
+      const humanJs = await snapshot(await postJson({ email: "human-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID }));
+      const botJs = await snapshot(await postJson({ email: "bot-js@launchloop.dev", placement: "footer", analyticsId: PAGE_ID }, { origin: "https://evil.example" }));
+      expect(botJs).toEqual(humanJs);
+    });
+
+    it("a bot posting a victim's address doesn't use up that address's welcome: the real person still gets one later", async () => {
+      await postForm({ ...FORM, email: "Origin-Victim@LaunchLoop.dev" }, { origin: undefined });
+      await expectNoSideEffects("origin-victim@launchloop.dev");
+
+      const res = await postJson({ email: "origin-victim@launchloop.dev", placement: "home_inline", analyticsId: PAGE_ID });
+      expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+      expect(vi.mocked(newsletterWelcomeEmail).mock.calls).toEqual([[{ to: "origin-victim@launchloop.dev" }]]);
+      expect(vi.mocked(sendEmail)).toHaveBeenCalledOnce();
+    });
+
+    it("a filled website from a foreign origin is still a bot with the same response", async () => {
+      const email = fresh();
+      const res = await postForm({ ...FORM, email, website: "https://cheap-seo.example/" }, { origin: "https://evil.example" });
+      expect(res.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(email);
+    });
+
+    it("a filled website from our own origin stays caught (honeypot regression)", async () => {
+      const email = fresh();
+      const res = await postJson({ email, placement: "home_inline", analyticsId: PAGE_ID, website: "https://cheap-seo.example/" }, { "sec-fetch-site": "same-origin" });
+      expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+      await expectNoSideEffects(email);
+    });
+
+    it("validation still comes first: a bad address from a bot gets the normal 400 / invalid redirect, not the fake success", async () => {
+      const js = await postJson({ email: "not-an-email", placement: "home_inline" }, { origin: undefined });
+      expect(js.status).toBe(400);
+      expect(await js.json()).toMatchObject({ code: "invalid" });
+      const form = await postForm({ ...FORM, email: "not-an-email", website: undefined }, { origin: undefined });
+      expect(form.headers.get("location")).toBe("/?subscribed=0&error=invalid&from=home_inline#newsletter-home_inline-invalid");
+    });
+  });
+
+  describe("a real signup from our own pages still goes through", () => {
+    // Each row is what a real browser or our own proxy setup sends: Origin on our host and/or Sec-Fetch-Site: same-origin.
+    it.each([
+      ["Origin on the request host (what a browser sends)", {}],
+      ["Origin on the request host with Sec-Fetch-Site: same-origin (a current browser sends both)", { "sec-fetch-site": "same-origin" }],
+      ["no Origin but Sec-Fetch-Site: same-origin (a referrer policy or proxy that strips Origin)", { origin: undefined, "sec-fetch-site": "same-origin" }],
+      ["Origin: null but Sec-Fetch-Site: same-origin", { origin: "null", "sec-fetch-site": "same-origin" }],
+      ["Origin on the host including its port", { host: "127.0.0.1:3418", origin: "http://127.0.0.1:3418" }],
+      ["a Vercel preview: Origin matches x-forwarded-host, not the internal host", { host: "internal.example", "x-forwarded-host": "launchloop-git-x.vercel.app", origin: "https://launchloop-git-x.vercel.app" }],
+      ["production www: Origin and host both www", { host: "www.launchloop.dev", origin: "https://www.launchloop.dev" }],
+      ["a matching Origin even when Sec-Fetch-Site says cross-site (either signal is enough)", { "sec-fetch-site": "cross-site" }],
+      ["Sec-Fetch-Site: same-origin even when the Origin isn't ours (either signal is enough)", { origin: "https://evil.example", "sec-fetch-site": "same-origin" }],
+    ] as const)("%s: contact, welcome email and event, on both paths", async (_, extra) => {
+      const paths = bothPaths(extra);
+      const a = fresh();
+      const resForm = await paths.form(a);
+      expect(resForm.status).toBe(303);
+      expect(resForm.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectSignedUp(a, "form");
+
+      vi.clearAllMocks();
+      const b = fresh();
+      const resJs = await paths.js(b);
+      expect(await resJs.json()).toEqual({ ok: true, welcome: "sent" });
+      await expectSignedUp(b, "js");
+    });
+
+    it("x-forwarded-host wins over host: an Origin that matches only the internal host is a bot", async () => {
+      const email = fresh();
+      const res = await postForm({ ...FORM, email }, { host: "internal.example", "x-forwarded-host": "launchloop.dev", origin: "http://internal.example" });
+      expect(res.headers.get("location")).toBe(HUMAN_LOCATION);
+      await expectNoSideEffects(email);
+    });
+
+    it("an Origin on the public host passes whatever the internal host is", async () => {
+      const email = fresh();
+      await postForm({ ...FORM, email }, { host: "internal.example", "x-forwarded-host": "launchloop.dev", origin: "https://launchloop.dev" });
+      await expectSignedUp(email, "form");
+    });
   });
 });

@@ -1,5 +1,12 @@
-import { expect, type APIRequestContext, type Locator, type Page, type Request, type Route } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page, type Request, type Route } from "@playwright/test";
 import { NEWSLETTER_ERRORS } from "../../src/lib/newsletter";
+
+/**
+ * What a browser sends when someone submits our own newsletter form: the site's own origin (the project's baseURL) as
+ * Origin, and Sec-Fetch-Site: same-origin. A bare APIRequestContext sends neither, which /api/newsletter treats as a bot,
+ * so a test that posts as a person without a page adds these (and `website: ""`, which the form always sends).
+ */
+export const ownPageHeaders = (): Record<string, string> => ({ origin: new URL(test.info().project.use.baseURL!).origin, "sec-fetch-site": "same-origin" });
 
 export const uniqueEmail = (tag: string) => `${tag}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
 

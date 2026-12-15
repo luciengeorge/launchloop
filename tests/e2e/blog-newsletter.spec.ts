@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { BLOG_POSTS, postPath } from "../../src/lib/blog";
-import { uniqueEmail } from "./helpers";
+import { ownPageHeaders, uniqueEmail } from "./helpers";
 
 // Newsletter posts are limited per IP, so every test (and every direct API call) gets its own bucket.
 const freshIp = () => `203.0.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
@@ -195,15 +195,15 @@ for (const [name, path, scope, label, button] of [
 
 test("/api/newsletter accepts placement 'blog' as JSON and as a form post", async ({ request }) => {
   const path = postPath(BLOG_POSTS[0]);
-  const headers = () => ({ "x-forwarded-for": freshIp() });
+  const headers = () => ({ "x-forwarded-for": freshIp(), ...ownPageHeaders() });
   const email = uniqueEmail("blog-api");
 
-  const json = await request.post("/api/newsletter", { data: { email, placement: "blog" }, headers: headers() });
+  const json = await request.post("/api/newsletter", { data: { email, placement: "blog", website: "" }, headers: headers() });
   expect(json.status()).toBe(200);
   expect(await json.json()).toEqual({ ok: true, welcome: "sent" });
   await expectOneWelcomeEmail(request, email);
 
-  const form = (fields: Record<string, string>) => request.post("/api/newsletter", { form: { placement: "blog", ...fields }, headers: headers(), maxRedirects: 0 });
+  const form = (fields: Record<string, string>) => request.post("/api/newsletter", { form: { placement: "blog", website: "", ...fields }, headers: headers(), maxRedirects: 0 });
   const again = await form({ email, next: path });
   expect(again.status()).toBe(303);
   expect(again.headers().location).toBe(`${path}?subscribed=1&welcome=existing&from=blog#newsletter`);

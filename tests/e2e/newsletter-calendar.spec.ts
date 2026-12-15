@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { makeSampleKit, uniqueEmail } from "./helpers";
+import { makeSampleKit, ownPageHeaders, uniqueEmail } from "./helpers";
 
 // Runs against the build with NEWSLETTER_CALENDAR=on and NEWSLETTER_INLINE=on (the calendar-desktop project), as on
 // Preview and at go-live. newsletter-calendar-off.spec.ts covers the flag off.
@@ -98,7 +98,7 @@ test("home_inline signup: the success state links the calendar, and the one welc
   await expect(done).not.toContainText("emailed");
   await expect(done.getByRole("link", { name: "Open the calendar" })).toHaveAttribute("href", CALENDAR);
   const sentinel = uniqueEmail("calendar-home-sentinel");
-  await page.request.post("/api/newsletter", { data: { email: sentinel, placement: "footer" }, headers: { "x-forwarded-for": freshIp() } });
+  await page.request.post("/api/newsletter", { data: { email: sentinel, placement: "footer", website: "" }, headers: { "x-forwarded-for": freshIp(), ...ownPageHeaders() } });
   await welcomeEmail(page.request, sentinel);
   const { emails } = (await (await page.request.get("/api/dev/outbox")).json()) as { emails: Mail[] };
   expect(emails.filter((e) => e.to === email)).toHaveLength(1);
