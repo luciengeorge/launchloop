@@ -38,8 +38,8 @@ export async function POST(req: Request) {
     if (!isEmail(data.email)) return respond({ ok: false, error: "invalid" });
     const email = normaliseEmail(data.email);
     if (isUndeliverableEmail(email)) return respond({ ok: false, error: "reserved" });
-    // The form's off-screen honeypot: only a bot fills it, and it gets a new signup's response so it can't tell.
-    if (String(data.website ?? "").trim()) return respond({ ok: true, welcome: "sent" });
+    // Our form always posts its off-screen honeypot, empty, from our own origin. Anything else is a bot, and it gets a new signup's response so it can't tell.
+    if (typeof data.website !== "string" || data.website.trim() || !isSameOrigin(req)) return respond({ ok: true, welcome: "sent" });
 
     await addContact(email, "newsletter", { placement });
     const welcome = await claimWelcome(email, placement);
@@ -52,6 +52,13 @@ export async function POST(req: Request) {
     captureException(error, { stage: "api.newsletter" });
     return respond({ ok: false, error: "server" });
   }
+}
+
+/** A browser posting from our own page sends an Origin on our host or Sec-Fetch-Site: same-origin; a script needn't send either. */
+function isSameOrigin(req: Request) {
+  if (req.headers.get("sec-fetch-site")?.toLowerCase() === "same-origin") return true;
+  const host = (req.headers.get("x-forwarded-host")?.split(",")[0].trim() || req.headers.get("host"))?.toLowerCase();
+  return !!host && URL.parse(req.headers.get("origin") ?? "")?.host.toLowerCase() === host;
 }
 
 /**
