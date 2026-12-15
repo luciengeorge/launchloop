@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { blogPosts, postPath } from "../../src/lib/blog";
-import { contrast, expectNewsletterSurvivesNetworkFailure, makeSampleKit, recordLayoutShift, uniqueEmail } from "./helpers";
+import { contrast, expectNewsletterSurvivesNetworkFailure, makeSampleKit, ownPageHeaders, recordLayoutShift, uniqueEmail } from "./helpers";
 
 // Runs against the build with NEWSLETTER_INLINE=on (the inline-* projects); newsletter.spec.ts covers the flag-off pages.
 const FIXTURE = "http://127.0.0.1:3419";
@@ -402,4 +402,133 @@ test.describe("honeypot without JavaScript", () => {
       await page.waitForURL((u) => u.pathname === path && u.searchParams.get("subscribed") === "1" && u.searchParams.get("from") === placement && u.hash === "#newsletter");
     });
   }
+});
+
+/**
+ * Slice 2-origin-check (launchloop-newsletter-signup-forensics). The post-#138 bot loads the home page, then posts the
+ * no-JS form with `website` empty or missing and nothing that says it came from our page. It must get the response a
+ * new signup gets (so it can't tell), but no contact, no welcome email and no analytics event. A person on our own
+ * pages, with or without JavaScript, must still sign up. The observable here is the welcome claim: a bot that really
+ * signed an address up would use up that address's one welcome, so the person who later posts it would get
+ * welcome=existing and no email.
+ */
+const HOME_FORM = { placement: "home_inline", next: "/" };
+const SIGNED_UP = "/?subscribed=1&from=home_inline#newsletter";
+const mailsTo = async (request: APIRequestContext, email: string) => {
+  const { emails } = (await (await request.get("/api/dev/outbox")).json()) as { emails: { to: string }[] };
+  return emails.filter((e) => e.to === email);
+};
+
+type Kind = "form" | "js";
+/** Posts the way the home page's form does (form) or its fetch does (js), with exactly the headers and fields given. */
+function send(request: APIRequestContext, kind: Kind, email: string, headers: Record<string, string>, fields: Record<string, string> = { website: "" }) {
+  const h = { "x-forwarded-for": freshIp(), ...headers };
+  return kind === "form"
+    ? request.post("/api/newsletter", { form: { ...HOME_FORM, email, ...fields }, headers: h, maxRedirects: 0 })
+    : request.post("/api/newsletter", { data: { placement: "home_inline", email, analyticsId: "0a4e365a-c22b-4d4f-9a39-0d1b2c3d4e5f", ...fields }, headers: h });
+}
+
+async function expectFakeSuccess(res: Awaited<ReturnType<typeof send>>, kind: Kind) {
+  if (kind === "form") {
+    expect(res.status()).toBe(303);
+    expect(res.headers().location).toBe(SIGNED_UP);
+  } else {
+    expect(res.status()).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, welcome: "sent" });
+  }
+}
+
+/** The real person's post for the same address: it still gets its own welcome, once. */
+async function expectPersonStillWelcomed(request: APIRequestContext, kind: Kind, email: string) {
+  const res = await send(request, kind, email, ownPageHeaders());
+  await expectFakeSuccess(res, kind);
+  await expect.poll(async () => (await mailsTo(request, email)).length).toBe(1);
+}
+
+for (const kind of ["form", "js"] as const) {
+  test.describe(`origin check, ${kind} post`, () => {
+    for (const [label, headers, fields] of [
+      ["no Origin and no Sec-Fetch-Site, website empty (the bot's request)", {}, { website: "" }],
+      ["a foreign Origin, website empty", { origin: "https://evil.example" }, { website: "" }],
+      ["Sec-Fetch-Site: cross-site and no Origin, website empty", { "sec-fetch-site": "cross-site" }, { website: "" }],
+      ["Origin: null and no Sec-Fetch-Site, website empty", { origin: "null" }, { website: "" }],
+      ["from our own origin but with no website field at all", ownPageHeaders, {}],
+    ] as const) {
+      test(`${label}: gets the fake success, and the address's welcome is left for its owner`, async ({ request }) => {
+        const email = uniqueEmail("origin-bot");
+        const res = await send(request, kind, email, typeof headers === "function" ? headers() : headers, fields);
+        await expectFakeSuccess(res, kind);
+        // The person who owns the address signs up afterwards and is welcomed once. If the bot had signed it up, this would be welcome=existing with no email.
+        await expectPersonStillWelcomed(request, kind, email);
+        expect(await mailsTo(request, email)).toHaveLength(1);
+      });
+    }
+
+    test("a person's post from our own origin, website empty: signs up and is welcomed", async ({ request }) => {
+      const email = uniqueEmail("origin-human");
+      await expectPersonStillWelcomed(request, kind, email);
+    });
+
+    test("Sec-Fetch-Site: same-origin without an Origin (a stripped Origin) still signs up", async ({ request }) => {
+      const email = uniqueEmail("origin-stripped");
+      const res = await send(request, kind, email, { "sec-fetch-site": "same-origin" });
+      await expectFakeSuccess(res, kind);
+      await expect.poll(async () => (await mailsTo(request, email)).length).toBe(1);
+    });
+
+    test("the bot's response is the same as the person's, byte for byte on the redirect or body", async ({ request }) => {
+      const person = await send(request, kind, uniqueEmail("origin-same-a"), ownPageHeaders());
+      const bot = await send(request, kind, uniqueEmail("origin-same-b"), {});
+      expect(bot.status()).toBe(person.status());
+      expect(bot.headers().location).toBe(person.headers().location);
+      expect(await bot.text()).toBe(await person.text());
+    });
+  });
+}
+
+test("the bot's own journey: it loads the home page, reads the form, and posts it without a browser's origin signals", async ({ page }) => {
+  await page.goto("/?qa=1");
+  const block = page.getByTestId("inline-newsletter-home");
+  const email = uniqueEmail("origin-journey");
+  await block.getByLabel(COPY.label).fill(email);
+  // The fields exactly as the no-JS form would post them (website included, empty), taken from the real page.
+  const fields = await block.getByRole("form").evaluate((form: HTMLFormElement) => Object.fromEntries(new FormData(form).entries()) as Record<string, string>);
+  expect(fields).toMatchObject({ email, website: "" });
+  const res = await page.request.post("/api/newsletter", { form: fields, headers: { "x-forwarded-for": freshIp() }, maxRedirects: 0 });
+  expect(res.status()).toBe(303);
+  expect(res.headers().location).toMatch(/^\/.*[?&]subscribed=1\b/);
+  expect(res.headers().location).not.toContain("welcome=existing");
+  await expectPersonStillWelcomed(page.request, "form", email);
+});
+
+test("a real JS signup from the home page carries our own origin, and is welcomed", async ({ page, baseURL }) => {
+  await page.goto("/?qa=1");
+  const block = page.getByTestId("inline-newsletter-home");
+  await hydrated(page);
+  const email = uniqueEmail("origin-real-js");
+  const request = page.waitForRequest((r) => r.url().endsWith("/api/newsletter") && r.method() === "POST");
+  await block.getByLabel(COPY.label).fill(email);
+  await block.getByRole("button", { name: COPY.button }).click();
+  const sent = await (await request).allHeaders();
+  expect(sent["origin"] === new URL(baseURL!).origin || sent["sec-fetch-site"] === "same-origin", "the browser says the post is same-origin").toBe(true);
+  await expect(block.getByRole("status")).toHaveAttribute("data-welcome", "sent");
+  await expect.poll(async () => (await mailsTo(page.request, email)).length).toBe(1);
+});
+
+test.describe("origin check without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a real no-JS signup from the home page carries our own origin, lands on the success redirect and is welcomed", async ({ page, baseURL }) => {
+    await page.goto("/?qa=1");
+    const block = page.getByTestId("inline-newsletter-home");
+    const email = uniqueEmail("origin-real-nojs");
+    await block.getByLabel(COPY.label).fill(email);
+    const request = page.waitForRequest((r) => r.url().endsWith("/api/newsletter") && r.method() === "POST");
+    await block.getByRole("button", { name: COPY.button }).click();
+    const sent = await (await request).allHeaders();
+    expect(sent["origin"] === new URL(baseURL!).origin || sent["sec-fetch-site"] === "same-origin", "the browser says the post is same-origin").toBe(true);
+    await page.waitForURL((u) => u.pathname === "/" && u.searchParams.get("subscribed") === "1" && u.searchParams.get("from") === "home_inline" && u.hash === "#newsletter");
+    expect(page.url()).not.toContain("welcome=existing");
+    await expect.poll(async () => (await mailsTo(page.request, email)).length).toBe(1);
+  });
 });

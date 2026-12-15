@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { newsletterReturnPath } from "../../src/lib/newsletter";
-import { contrast, makeSampleKit, uniqueEmail } from "./helpers";
+import { contrast, makeSampleKit, ownPageHeaders, uniqueEmail } from "./helpers";
 
 // A fresh IP per call gets its own newsletter and preview rate-limit buckets, so specs don't eat each other's budget.
 const freshIp = () => `203.0.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
@@ -19,10 +19,10 @@ async function welcomeEmail(request: APIRequestContext, email: string) {
 }
 
 const postJson = (request: APIRequestContext, data: Record<string, string>, ip = freshIp()) =>
-  request.post("/api/newsletter", { data, headers: { "x-forwarded-for": ip } });
+  request.post("/api/newsletter", { data: { website: "", ...data }, headers: { "x-forwarded-for": ip, ...ownPageHeaders() } });
 
 const postForm = (request: APIRequestContext, form: Record<string, string>, ip = freshIp()) =>
-  request.post("/api/newsletter", { form, headers: { "x-forwarded-for": ip }, maxRedirects: 0 });
+  request.post("/api/newsletter", { form: { website: "", ...form }, headers: { "x-forwarded-for": ip, ...ownPageHeaders() }, maxRedirects: 0 });
 
 /** A Location the browser can only resolve to this site. */
 function expectSameOrigin(location: string | undefined) {
