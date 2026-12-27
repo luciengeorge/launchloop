@@ -9,7 +9,7 @@ rank,name,url,submit_url,category,pricing,price_usd,badge_required,backlink_requ
 8,Indie Hackers,https://www.indiehackers.com/,,community,freemium,0,no,no,no,82,,,,,indiehackers,2026-11-16,
 9,Product Hunt,https://www.producthunt.com/,,launchpad,free,0,no,no,no,92,,60,260,,producthunt,2026-11-16,
 10,Uneed,https://www.uneed.best/,https://www.uneed.best/submit-a-tool,launchpad,freemium,0,no,no,no,77,"at least 50 days out, date assigned automatically on the free waiting line (uneed.best/how-it-works, read 16 Nov 2026)",,,,uneed,2026-11-16,queued
-11,RankInPublic,https://rankinpublic.xyz/,https://rankinpublic.xyz/launch,launchpad,free,0,no,no,yes,52,weekly tournaments,,,,rankinpublic,2026-11-16,
+11,RankInPublic,https://rankinpublic.xyz/,https://rankinpublic.xyz/agents,launchpad,free,0,yes,no,no,55,weekly tournaments + keyless Agent API (POST /api/agent/submit & /llms.txt),,,,rankinpublic,2026-12-27,
 12,TinyLaunch,https://www.tinylaunch.com/,https://www.tinylaunch.com/submit,launchpad,freemium,0,no,no,no,75,free weeks booked ahead (first free week 23 Nov 2026 as of 21 Oct),60,10000,,tinylaunch,2026-11-16,queued
 13,ScrollLaunch,https://www.scrolllaunch.com/,https://www.scrolllaunch.com/pricing,launchpad,freemium,0,no,no,no,74,,,,,scrolllaunch,2026-11-16,
 14,SaaSHub,https://www.saashub.com/,https://www.saashub.com/services/submit,alternatives,freemium,0,no,no,yes,81,"about 32 days (LaunchGrill, third party)",,,,saashub,2026-11-16,
